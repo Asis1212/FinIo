@@ -3,7 +3,14 @@ async function request(path, options = {}) {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
-  if (!res.ok) throw new Error(`API error ${res.status}: ${path}`);
+  if (!res.ok) {
+    let msg = `API error ${res.status}: ${path}`;
+    try {
+      const body = await res.json();
+      if (body?.error) msg = body.error;
+    } catch (_) {}
+    throw new Error(msg);
+  }
   return res.json();
 }
 

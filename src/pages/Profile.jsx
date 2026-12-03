@@ -67,7 +67,7 @@ function UtilityModal({ type, data, onClose, onSave, onReset, onAddToExpenses, c
               type="number"
               value={draft.meterTotal}
               onChange={e => setDraft(d => ({ ...d, meterTotal: e.target.value }))}
-              onBlur={() => onSave(type, { ...data, meterTotal: Number(draft.meterTotal) })}
+              onBlur={() => onSave(type, { ...data, meterTotal: Number(draft.meterTotal), pricePerUnit: Number(draft.pricePerUnit) })}
               placeholder="0"
             />
           </UtilityFieldGroup>
@@ -79,7 +79,7 @@ function UtilityModal({ type, data, onClose, onSave, onReset, onAddToExpenses, c
               type="number"
               value={draft.pricePerUnit}
               onChange={e => setDraft(d => ({ ...d, pricePerUnit: e.target.value }))}
-              onBlur={() => onSave(type, { ...data, pricePerUnit: Number(draft.pricePerUnit) })}
+              onBlur={() => onSave(type, { ...data, meterTotal: Number(draft.meterTotal), pricePerUnit: Number(draft.pricePerUnit) })}
               placeholder="0"
             />
           </UtilityFieldGroup>
@@ -112,7 +112,7 @@ function UtilityModal({ type, data, onClose, onSave, onReset, onAddToExpenses, c
                 onChange={e => setSelectedMonth(s => `${e.target.value}-${s.split("-")[1]}`)}
                 style={{ maxWidth: 90 }}
               >
-                {[2024,2025,2026,2027].map(y => (
+                {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 2 + i).map(y => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </UtilitySelect>
@@ -218,13 +218,12 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
     setEditingPerson(null);
   };
 
-  const exportAllCSV = async () => {
-    const cycleDay = profile.monthCycleDay ?? 1;
+  const exportPDF = async () => {
+    const cycleDay = Math.min(profile.monthCycleDay ?? 1, 28);
     const cycles = [];
     for (let i = 0; i < 12; i++) {
-      const d = new Date();
-      d.setDate(cycleDay);
-      d.setMonth(d.getMonth() - i);
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth() - i, cycleDay);
       const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(cycleDay).padStart(2, "0")}`;
       cycles.push(getCycleLabel(dateStr, cycleDay));
     }
@@ -272,13 +271,14 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
       c.type === "expense" && (c.label.includes(label) || c.label.includes(type))
     );
     addTransaction({
-      id:          crypto.randomUUID(),
-      type:        "expense",
+      id:            crypto.randomUUID(),
+      type:          "expense",
       amount,
       date,
-      category:    utilityCategory?.id ?? categories.find(c => c.type === "expense")?.id ?? "other",
-      description: `${emoji} ${label} — ${usage} יחידות`,
-      person:      "both",
+      category:      utilityCategory?.id ?? categories.find(c => c.type === "expense")?.id ?? "other",
+      description:   `${emoji} ${label} — ${usage} יחידות`,
+      person:        "both",
+      paymentMethod: "",
     });
     setProfile(p => ({
       ...p,
@@ -298,12 +298,11 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
   // ── Statistics ──────────────────────────────────────────────
 
   const getLast6MonthsData = () => {
-    const cycleDay = profile.monthCycleDay ?? 1;
+    const cycleDay = Math.min(profile.monthCycleDay ?? 1, 28);
     const months = [];
     for (let i = 5; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(cycleDay);
-      d.setMonth(d.getMonth() - i);
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth() - i, cycleDay);
       const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(cycleDay).padStart(2, "0")}`;
       const label = getCycleLabel(dateStr, cycleDay);
       const shortLabel = label.split("–")[0].trim().split(" ")[0].slice(0, 4);
@@ -531,7 +530,7 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
       {/* Data Management */}
       <Section>
         <SectionTitle>ניהול נתונים</SectionTitle>
-        <DataBtn onClick={exportAllCSV}>📄 ייצוא דוח מלא (PDF)</DataBtn>
+        <DataBtn onClick={exportPDF}>📄 ייצוא דוח מלא (PDF)</DataBtn>
         <DataBtn $danger onClick={() => setShowClearConfirm(true)}>🗑️ מחק את כל הנתונים</DataBtn>
       </Section>
 
@@ -987,7 +986,6 @@ const CatStatPct = styled.div`
 const DataBtn = styled.button`
   width: 100%;
   padding: 13px;
-  border: none;
   border-radius: 14px;
   background: ${({ $danger }) =>
     $danger ? "rgba(244,114,182,0.1)" : "rgba(99,102,241,0.1)"};

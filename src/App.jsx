@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import styled from "styled-components";
 
 import Header from "./components/Header";
@@ -18,6 +18,11 @@ function App() {
   const [budgets,            setBudgetsState]    = useState({});
   const [transactions,       setTransactions]    = useState([]);
   const [recurringTemplates, setRecurring]       = useState([]);
+
+  const transactionsRef      = useRef([]);
+  const recurringRef         = useRef([]);
+  useEffect(() => { transactionsRef.current = transactions; }, [transactions]);
+  useEffect(() => { recurringRef.current = recurringTemplates; }, [recurringTemplates]);
 
   const [selectedMonth, setSelectedMonth] = useState(
     () => getCycleLabel(new Date().toISOString().slice(0, 10), 1)
@@ -126,11 +131,12 @@ function App() {
 
   // ── Clear all (Profile page) ────────────────────────────────────────────────
   const clearAllData = useCallback(() => {
-    transactions.forEach(tx => api.deleteTransaction(tx.id).catch(console.error));
-    recurringTemplates.forEach(t => api.deleteRecurring(t.id).catch(console.error));
+    // Read via refs to avoid calling API inside a state updater (Strict Mode double-invoke risk).
+    transactionsRef.current.forEach(tx => api.deleteTransaction(tx.id).catch(console.error));
+    recurringRef.current.forEach(t => api.deleteRecurring(t.id).catch(console.error));
     setTransactions([]);
     setRecurring([]);
-  }, [transactions, recurringTemplates]);
+  }, []);
 
   // ── Visible transactions ────────────────────────────────────────────────────
   const visibleTransactions = useMemo(() => {
@@ -181,7 +187,7 @@ function App() {
 
   return (
     <AppShell>
-      {toast && <ToastMessage $type={toast.type}>{toast.msg}</ToastMessage>}
+      {toast && <ToastMessage $type={toast.type} role="status" aria-live="polite">{toast.msg}</ToastMessage>}
       {!["add","edit","add-recurring","edit-recurring"].includes(pageItem) && (
         <Header cards={cards} onProfileClick={() => setPageItem("profile")} />
       )}

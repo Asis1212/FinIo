@@ -60,7 +60,7 @@ export function buildCycleList(count = 12, cycleDay = 1) {
 
 // Get the ISO start date of a cycle label (used for recurring virtual transactions)
 export function getCycleStartIso(cycleLabel, cycleDay = 1) {
-  const list = buildCycleList(24, cycleDay);
+  const list = buildCycleList(60, cycleDay);
   const idx = list.indexOf(cycleLabel);
   if (idx === -1) return new Date().toISOString().slice(0, 10);
 

@@ -1,6 +1,8 @@
+import { useState } from "react";
 import styled from "styled-components";
 
 function Recurring({ recurringTemplates, setActivityPage, categories, profile, onDeleteTemplate }) {
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
   const p1Name = profile?.personOneName ?? "אלעד";
   const p2Name = profile?.personTwoName ?? "נויה";
 
@@ -30,7 +32,7 @@ function Recurring({ recurringTemplates, setActivityPage, categories, profile, o
             </Amount>
             <Actions>
               <ActionBtn onClick={() => setActivityPage({ page: "edit-recurring", tx: t })}>✎</ActionBtn>
-              <ActionBtn $danger onClick={() => onDeleteTemplate(t.id)}>🗑</ActionBtn>
+              <ActionBtn $danger onClick={() => setDeleteConfirm(t)}>🗑</ActionBtn>
             </Actions>
           </RowRight>
         </Row>
@@ -65,6 +67,19 @@ function Recurring({ recurringTemplates, setActivityPage, categories, profile, o
             </Section>
           )}
         </>
+      )}
+
+      {deleteConfirm && (
+        <ModalOverlay onClick={() => setDeleteConfirm(null)}>
+          <ConfirmSheet onClick={e => e.stopPropagation()}>
+            <ConfirmTitle>למחוק הוראת קבע?</ConfirmTitle>
+            <ConfirmSub>פעולה זו לא ניתנת לביטול</ConfirmSub>
+            <ConfirmActions>
+              <CancelBtn onClick={() => setDeleteConfirm(null)}>ביטול</CancelBtn>
+              <DeleteConfirmBtn onClick={() => { onDeleteTemplate(deleteConfirm.id); setDeleteConfirm(null); }}>מחק</DeleteConfirmBtn>
+            </ConfirmActions>
+          </ConfirmSheet>
+        </ModalOverlay>
       )}
     </Page>
   );
@@ -229,6 +244,71 @@ const EmptyBtn = styled.button`
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+`;
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+`;
+
+const ConfirmSheet = styled.div`
+  background: #161b27;
+  border-radius: 20px 20px 0 0;
+  padding: 28px 24px 36px;
+  width: 100%;
+  max-width: 480px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+`;
+
+const ConfirmTitle = styled.div`
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f4ff;
+  text-align: center;
+  margin-bottom: 8px;
+`;
+
+const ConfirmSub = styled.div`
+  font-size: 13px;
+  color: #8b9dc3;
+  text-align: center;
+  margin-bottom: 24px;
+`;
+
+const ConfirmActions = styled.div`
+  display: flex;
+  gap: 12px;
+`;
+
+const CancelBtn = styled.button`
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #8b9dc3;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+`;
+
+const DeleteConfirmBtn = styled.button`
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #f472b6;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
   font-family: inherit;
 `;

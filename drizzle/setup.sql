@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS "profile" (
   "person_one_monthly_income" numeric NOT NULL DEFAULT '0',
   "person_two_monthly_income" numeric NOT NULL DEFAULT '0',
   "month_cycle_day"          integer NOT NULL DEFAULT 1,
+  "utilities"                jsonb,
   "updated_at"               timestamp NOT NULL DEFAULT now()
 );
 

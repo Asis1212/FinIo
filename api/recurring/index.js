@@ -1,6 +1,5 @@
 import { db } from '../../db/index.js';
 import { recurringTemplates } from '../../db/schema.js';
-import { eq } from 'drizzle-orm';
 
 function json(data, status = 200) {
   return Response.json(data, { status });
@@ -20,51 +19,47 @@ function toClient(row) {
 }
 
 export async function GET() {
-  const rows = await db.select().from(recurringTemplates).orderBy(recurringTemplates.createdAt);
-  return json(rows.map(toClient));
+  try {
+    const rows = await db.select().from(recurringTemplates).orderBy(recurringTemplates.createdAt);
+    return json(rows.map(toClient));
+  } catch (err) {
+    console.error(err);
+    return json({ error: 'Failed to fetch recurring templates' }, 500);
+  }
 }
 
 export async function POST(req) {
-  const body = await req.json();
-  await db.insert(recurringTemplates).values({
-    id:            body.id,
-    type:          body.type,
-    amount:        String(body.amount),
-    categoryId:    body.category,
-    description:   body.description ?? '',
-    person:        body.person ?? null,
-    paymentMethod: body.paymentMethod ?? '',
-    createdAt:     new Date(),
-  }).onConflictDoUpdate({
-    target: recurringTemplates.id,
-    set: {
+  try {
+    const body = await req.json();
+
+    if (!body.id || typeof body.id !== 'string') return json({ error: 'Invalid id' }, 400);
+    if (body.type !== 'income' && body.type !== 'expense') return json({ error: 'Invalid type' }, 400);
+    const amount = parseFloat(body.amount);
+    if (isNaN(amount) || amount < 0) return json({ error: 'Invalid amount' }, 400);
+
+    await db.insert(recurringTemplates).values({
+      id:            body.id,
       type:          body.type,
-      amount:        String(body.amount),
-      categoryId:    body.category,
+      amount:        String(amount),
+      categoryId:    body.category ?? null,
       description:   body.description ?? '',
       person:        body.person ?? null,
       paymentMethod: body.paymentMethod ?? '',
-    },
-  });
-  return json(toClient({ ...body, categoryId: body.category }), 201);
-}
-
-export async function PUT(req) {
-  const id = req.url.split('/').pop().split('?')[0];
-  const body = await req.json();
-  await db.update(recurringTemplates).set({
-    type:          body.type,
-    amount:        String(body.amount),
-    categoryId:    body.category,
-    description:   body.description ?? '',
-    person:        body.person ?? null,
-    paymentMethod: body.paymentMethod ?? '',
-  }).where(eq(recurringTemplates.id, id));
-  return json(toClient({ ...body, categoryId: body.category }));
-}
-
-export async function DELETE(req) {
-  const id = req.url.split('/').pop().split('?')[0];
-  await db.delete(recurringTemplates).where(eq(recurringTemplates.id, id));
-  return json({ ok: true });
+      createdAt:     new Date(),
+    }).onConflictDoUpdate({
+      target: recurringTemplates.id,
+      set: {
+        type:          body.type,
+        amount:        String(amount),
+        categoryId:    body.category ?? null,
+        description:   body.description ?? '',
+        person:        body.person ?? null,
+        paymentMethod: body.paymentMethod ?? '',
+      },
+    });
+    return json(toClient({ ...body, amount: String(amount), categoryId: body.category }), 201);
+  } catch (err) {
+    console.error(err);
+    return json({ error: 'Failed to save recurring template' }, 500);
+  }
 }

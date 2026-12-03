@@ -28,26 +28,40 @@ function getId(req) {
 }
 
 export async function PUT(req) {
-  const id   = getId(req);
-  const body = await req.json();
-  await db.update(transactions).set({
-    type:             body.type,
-    amount:           String(body.amount),
-    categoryId:       body.category,
-    date:             body.date,
-    description:      body.description ?? '',
-    person:           body.person ?? null,
-    paymentMethod:    body.paymentMethod ?? '',
-    recurring:        body.recurring ?? false,
-    installmentId:    body.installmentId    ?? null,
-    installmentIndex: body.installmentIndex ?? null,
-    installmentTotal: body.installmentTotal ?? null,
-  }).where(eq(transactions.id, id));
-  return json(toClient({ ...body, categoryId: body.category }));
+  try {
+    const id   = getId(req);
+    const body = await req.json();
+    if (body.type !== 'income' && body.type !== 'expense') return json({ error: 'Invalid type' }, 400);
+    const amount = parseFloat(body.amount);
+    if (isNaN(amount) || amount < 0) return json({ error: 'Invalid amount' }, 400);
+    if (!body.date || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return json({ error: 'Invalid date' }, 400);
+    await db.update(transactions).set({
+      type:             body.type,
+      amount:           String(amount),
+      categoryId:       body.category ?? null,
+      date:             body.date,
+      description:      body.description ?? '',
+      person:           body.person ?? null,
+      paymentMethod:    body.paymentMethod ?? '',
+      recurring:        body.recurring ?? false,
+      installmentId:    body.installmentId    ?? null,
+      installmentIndex: body.installmentIndex ?? null,
+      installmentTotal: body.installmentTotal ?? null,
+    }).where(eq(transactions.id, id));
+    return json(toClient({ ...body, amount: String(amount), categoryId: body.category }));
+  } catch (err) {
+    console.error(err);
+    return json({ error: 'Failed to update transaction' }, 500);
+  }
 }
 
 export async function DELETE(req) {
-  const id = getId(req);
-  await db.delete(transactions).where(eq(transactions.id, id));
-  return json({ ok: true });
+  try {
+    const id = getId(req);
+    await db.delete(transactions).where(eq(transactions.id, id));
+    return json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    return json({ error: 'Failed to delete transaction' }, 500);
+  }
 }

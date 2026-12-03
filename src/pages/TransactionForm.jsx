@@ -17,6 +17,7 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
   const incomeCategories  = categories?.filter(c => c.type === "income")  ?? [];
 
   const [step, setStep] = useState(1);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [formData, setFormData] = useState(
     isEdit
       ? { type: editTx.type, date: editTx.date, amount: editTx.amount, category: editTx.category, person: editTx.person ?? null, description: editTx.description || "", paymentMethod: editTx.paymentMethod || "", recurring: !!editTx.recurring, installments: false, installmentCount: 2, installmentIndex: editTx.installmentIndex ?? null, installmentTotal: editTx.installmentTotal ?? null }
@@ -39,6 +40,11 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
       showToast("הכנס סכום תקין", "error");
       return;
     }
+    // #20: validate category selection before leaving step 2
+    if (step === 2 && !formData.category) {
+      showToast("בחר קטגוריה", "error");
+      return;
+    }
     setStep(s => s + 1);
   };
 
@@ -54,7 +60,10 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
       setActivityPage(recurringLocked ? "recurring" : "history");
     } else if (!recurringLocked && formData.installments && formData.installmentCount >= 2) {
       const count = parseInt(formData.installmentCount, 10);
-      const perPayment = Math.round((parseFloat(formData.amount) / count) * 100) / 100;
+      // #8: distribute rounding error — give the last installment the remainder
+      const totalAmount = parseFloat(formData.amount);
+      const basePayment = Math.floor((totalAmount / count) * 100) / 100;
+      const remainder = Math.round((totalAmount - basePayment * count) * 100) / 100;
       const groupId = crypto.randomUUID();
       const [year, month, day] = formData.date.split("-").map(Number);
       const cycleDay = profile?.monthCycleDay ?? 1;
@@ -63,19 +72,22 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
         if (i === 0) {
           dateStr = formData.date;
         } else {
-          // Next payment falls on the cycleDay of the next cycle.
-          // If the purchase day is before cycleDay, the next cycle starts this same month;
-          // otherwise it starts next month.
-          const firstCycleMonthOffset = day < cycleDay ? 0 : 1;
-          const totalOffset = firstCycleMonthOffset + (i - 1);
+          // When purchase day < cycleDay, the first cycleDay falls in the same purchase month (offset 0 for i=1).
+          // When purchase day >= cycleDay, the first cycleDay falls in the next month (offset 1 for i=1).
+          // For payment i (1-indexed), offset = refMonthOffset + (i - 1).
+          const refMonthOffset = day < cycleDay ? 0 : 1;
+          const totalOffset = refMonthOffset + (i - 1);
           const m = ((month - 1 + totalOffset) % 12) + 1;
           const y = year + Math.floor((month - 1 + totalOffset) / 12);
           dateStr = `${y}-${String(m).padStart(2, "0")}-${String(cycleDay).padStart(2, "0")}`;
         }
+        const amount = i === count - 1
+          ? Math.round((basePayment + remainder) * 100) / 100
+          : basePayment;
         addTransaction({
           id: crypto.randomUUID(),
           ...formData,
-          amount: perPayment,
+          amount,
           date: dateStr,
           installmentId:    groupId,
           installmentIndex: i + 1,
@@ -106,10 +118,24 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
         <BackBtn onClick={handleBack}>{step === 1 ? "✕" : "‹"}</BackBtn>
         <PageTitle>{pageTitle}</PageTitle>
         {isEdit && removeTransaction
-          ? <DeleteTxBtn onClick={() => removeTransaction(editTx.id)}>מחק</DeleteTxBtn>
+          ? <DeleteTxBtn onClick={() => setShowDeleteConfirm(true)}>מחק</DeleteTxBtn>
           : <StepLabel>{step} / {totalSteps}</StepLabel>
         }
       </PageHeader>
+
+      {/* #21: delete confirmation overlay */}
+      {showDeleteConfirm && (
+        <ModalOverlay onClick={() => setShowDeleteConfirm(false)}>
+          <ConfirmSheet onClick={e => e.stopPropagation()}>
+            <ConfirmTitle>למחוק את העסקה?</ConfirmTitle>
+            <ConfirmSub>פעולה זו לא ניתנת לביטול</ConfirmSub>
+            <ConfirmActions>
+              <CancelBtn onClick={() => setShowDeleteConfirm(false)}>ביטול</CancelBtn>
+              <DeleteConfirmBtn onClick={() => removeTransaction(editTx.id)}>מחק</DeleteConfirmBtn>
+            </ConfirmActions>
+          </ConfirmSheet>
+        </ModalOverlay>
+      )}
 
       {/* Progress bar */}
       <ProgressTrack>
@@ -676,4 +702,67 @@ const InstallmentNote = styled.div`
   font-size: 13px;
   color: #8b9dc3;
   margin-top: 4px;
+`;
+
+const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+`;
+
+const ConfirmSheet = styled.div`
+  background: #161b27;
+  border-radius: 20px 20px 0 0;
+  padding: 28px 24px 36px;
+  width: 100%;
+  max-width: 480px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+`;
+
+const ConfirmTitle = styled.div`
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f4ff;
+  text-align: center;
+  margin-bottom: 8px;
+`;
+
+const ConfirmSub = styled.div`
+  font-size: 13px;
+  color: #8b9dc3;
+  text-align: center;
+  margin-bottom: 24px;
+`;
+
+const ConfirmActions = styled.div`
+  display: flex;
+  gap: 12px;
+`;
+
+const CancelBtn = styled.button`
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #8b9dc3;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+`;
+
+const DeleteConfirmBtn = styled.button`
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #f472b6;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 `;

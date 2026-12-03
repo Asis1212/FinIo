@@ -2,6 +2,14 @@ import { getCycleLabel } from "./monthUtils";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 
+function escHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function personLabel(p, p1Name, p2Name) {
   if (!p || p === "both") return `${p1Name} + ${p2Name}`;
   return p === "personOne" ? p1Name : p2Name;
@@ -85,9 +93,8 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
   const monthCount = selectedMonth ? 6 : 12;
   const monthlyData = [];
   for (let i = monthCount - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(cycleDay);
-    d.setMonth(d.getMonth() - i);
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - i, cycleDay);
     const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(cycleDay).padStart(2, "0")}`;
     const label = getCycleLabel(dateStr, cycleDay);
     const short = label.split(" ")[0].slice(0, 3);
@@ -102,24 +109,34 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
   const pie  = buildPie(slicesWithColor);
   const bars = buildBars(monthlyData);
 
-  const p1Expense = txList.filter(t => t.type === "expense" && (t.person === "personOne" || t.person === "both")).reduce((s, t) => s + Number(t.amount), 0);
-  const p2Expense = txList.filter(t => t.type === "expense" && (t.person === "personTwo" || t.person === "both")).reduce((s, t) => s + Number(t.amount), 0);
+  const p1Expense = txList.filter(t => t.type === "expense").reduce((s, t) => {
+    const amt = Number(t.amount);
+    if (t.person === "personOne") return s + amt;
+    if (t.person === "both") return s + amt / 2;
+    return s;
+  }, 0);
+  const p2Expense = txList.filter(t => t.type === "expense").reduce((s, t) => {
+    const amt = Number(t.amount);
+    if (t.person === "personTwo") return s + amt;
+    if (t.person === "both") return s + amt / 2;
+    return s;
+  }, 0);
 
   const tableRows = txList
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(tx => `
       <tr>
-        <td>${tx.date.split("-").reverse().join("/")}</td>
+        <td>${escHtml(tx.date.split("-").reverse().join("/"))}</td>
         <td>${tx.type === "income" ? "הכנסה" : "הוצאה"}</td>
-        <td>${catEmoji(tx.category, categories)} ${catLabel(tx.category, categories)}</td>
+        <td>${escHtml(catEmoji(tx.category, categories))} ${escHtml(catLabel(tx.category, categories))}</td>
         <td style="color:${tx.type === "income" ? "#22d3a5" : "#f472b6"};font-weight:700">${tx.type === "income" ? "+" : "-"}${fmt(tx.amount)}</td>
-        <td>${personLabel(tx.person, p1Name, p2Name)}</td>
-        <td>${tx.paymentMethod ?? ""}</td>
-        <td>${tx.description ?? ""}</td>
+        <td>${escHtml(personLabel(tx.person, p1Name, p2Name))}</td>
+        <td>${escHtml(tx.paymentMethod ?? "")}</td>
+        <td>${escHtml(tx.description ?? "")}</td>
       </tr>`).join("");
 
   const legendItems = slicesWithColor.map(s =>
-    `<div class="legend-item"><span class="dot" style="background:${s.color}"></span>${s.emoji} ${s.label} — ${fmt(s.value)} (${expense > 0 ? Math.round(s.value / expense * 100) : 0}%)</div>`
+    `<div class="legend-item"><span class="dot" style="background:${s.color}"></span>${escHtml(s.emoji)} ${escHtml(s.label)} — ${fmt(s.value)} (${expense > 0 ? Math.round(s.value / expense * 100) : 0}%)</div>`
   ).join("");
 
   const monthRows = monthlyData.map(m => `
@@ -130,16 +147,16 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
       <td style="color:${m.income - m.expense >= 0 ? "#22d3a5" : "#f472b6"}">${fmt(m.income - m.expense)}</td>
     </tr>`).join("");
 
-  const title = selectedMonth ? `דוח ${selectedMonth}` : "דוח כולל";
+  const title = selectedMonth ? `דוח ${escHtml(selectedMonth)}` : "דוח כולל";
   const generatedDate = new Date().toLocaleDateString("he-IL");
 
   return { title, html: `
 <div style="font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#f0f4ff;padding:32px;direction:rtl;width:900px;">
   <h1 style="font-size:28px;font-weight:900;margin:0 0 4px">📊 ${title}</h1>
-  <div style="color:#8b9dc3;font-size:13px;margin-bottom:28px">נוצר ב-${generatedDate} · ${p1Name} ו-${p2Name}</div>
+  <div style="color:#8b9dc3;font-size:13px;margin-bottom:28px">נוצר ב-${escHtml(generatedDate)} · ${escHtml(p1Name)} ו-${escHtml(p2Name)}</div>
 
   <div style="background:#161b27;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.05)">
-    <h2 style="font-size:16px;font-weight:700;color:#a5b4fc;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px">סיכום ${selectedMonth ?? "כולל"}</h2>
+    <h2 style="font-size:16px;font-weight:700;color:#a5b4fc;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px">סיכום ${selectedMonth ? escHtml(selectedMonth) : "כולל"}</h2>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
       <div style="background:#1e2535;border-radius:12px;padding:14px;text-align:center"><div style="font-size:24px;font-weight:900;color:#22d3a5">${fmt(income)}</div><div style="font-size:11px;color:#8b9dc3;margin-top:4px">📈 הכנסות</div></div>
       <div style="background:#1e2535;border-radius:12px;padding:14px;text-align:center"><div style="font-size:24px;font-weight:900;color:#f472b6">${fmt(expense)}</div><div style="font-size:11px;color:#8b9dc3;margin-top:4px">📉 הוצאות</div></div>
@@ -169,8 +186,8 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
   <div style="background:#161b27;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.05)">
     <h2 style="font-size:16px;font-weight:700;color:#a5b4fc;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px">פירוט לפי אדם</h2>
     <div style="display:flex;gap:12px">
-      <div style="flex:1;background:#1e2535;border-radius:12px;padding:14px"><div style="font-weight:700;font-size:15px;margin-bottom:4px">🙋🏽 ${p1Name}</div><div style="font-size:20px;font-weight:800;color:#f472b6">${fmt(p1Expense)}</div></div>
-      <div style="flex:1;background:#1e2535;border-radius:12px;padding:14px"><div style="font-weight:700;font-size:15px;margin-bottom:4px">🙋🏽‍♀️ ${p2Name}</div><div style="font-size:20px;font-weight:800;color:#f472b6">${fmt(p2Expense)}</div></div>
+      <div style="flex:1;background:#1e2535;border-radius:12px;padding:14px"><div style="font-weight:700;font-size:15px;margin-bottom:4px">🙋🏽 ${escHtml(p1Name)}</div><div style="font-size:20px;font-weight:800;color:#f472b6">${fmt(p1Expense)}</div></div>
+      <div style="flex:1;background:#1e2535;border-radius:12px;padding:14px"><div style="font-weight:700;font-size:15px;margin-bottom:4px">🙋🏽‍♀️ ${escHtml(p2Name)}</div><div style="font-size:20px;font-weight:800;color:#f472b6">${fmt(p2Expense)}</div></div>
     </div>
   </div>
 
@@ -178,7 +195,7 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
   <div style="background:#161b27;border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid rgba(255,255,255,0.05)">
     <h2 style="font-size:16px;font-weight:700;color:#a5b4fc;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:8px">💡 תובנות</h2>
     <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:14px;font-size:14px;color:#c7d2e8;line-height:1.8">
-      ${slicesWithColor[0] ? `• ההוצאה הגדולה ביותר: <strong style="color:#a5b4fc">${slicesWithColor[0].emoji} ${slicesWithColor[0].label}</strong> — ${fmt(slicesWithColor[0].value)} (${expense > 0 ? Math.round(slicesWithColor[0].value / expense * 100) : 0}%)<br>` : ""}
+      ${slicesWithColor[0] ? `• ההוצאה הגדולה ביותר: <strong style="color:#a5b4fc">${escHtml(slicesWithColor[0].emoji)} ${escHtml(slicesWithColor[0].label)}</strong> — ${fmt(slicesWithColor[0].value)} (${expense > 0 ? Math.round(slicesWithColor[0].value / expense * 100) : 0}%)<br>` : ""}
       ${balance < 0 ? `• <strong style="color:#a5b4fc">⚠️ גירעון של ${fmt(Math.abs(balance))}</strong><br>` : `• <strong style="color:#a5b4fc">✅ חיסכון של ${fmt(balance)}</strong><br>`}
       ${income > 0 ? `• שיעור חיסכון: <strong style="color:#a5b4fc">${Math.round((balance / income) * 100)}%</strong><br>` : ""}
     </div>
@@ -203,7 +220,8 @@ function buildHTML({ transactions, categories, profile, cycleDay, selectedMonth 
 }
 
 export async function exportHTMLReport({ transactions, categories, profile, cycleDay = 1, selectedMonth = null }) {
-  const { title, html } = buildHTML({ transactions, categories, profile, cycleDay, selectedMonth });
+  const safeCycleDay = Math.min(cycleDay, 28);
+  const { title, html } = buildHTML({ transactions, categories, profile, cycleDay: safeCycleDay, selectedMonth });
 
   const container = document.createElement("div");
   container.style.cssText = "position:fixed;left:-9999px;top:0;z-index:-1";

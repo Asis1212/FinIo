@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import styled from "styled-components";
 import { isInCycle } from "../utils/monthUtils";
 import { exportHTMLReport } from "../utils/exportReport";
@@ -39,10 +39,11 @@ function SwipeableRow({ onDelete, children }) {
   );
 }
 
-function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction, restoreTransaction, setActivityPage, categories, profile }) {  const [active, setActive] = useState("both");
+function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction, restoreTransaction, setActivityPage, categories, profile }) {
+  const [active, setActive] = useState("both");
   const [typeTab, setTypeTab] = useState("all");
   const [undoItem, setUndoItem] = useState(null);
-  const [undoTimer, setUndoTimer] = useState(null);
+  const undoTimer = useRef(null);
   const [showFilters, setShowFilters] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [filters, setFilters] = useState({ search: "", dateFrom: "", dateTo: "", category: "", minAmount: "", maxAmount: "", paymentMethod: "" });
@@ -58,6 +59,9 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
     }
     return () => { document.body.style.overflow = ""; };
   }, [showFilters]);
+
+  // cleanup timer on unmount
+  useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current); }, []);
 
   const allCategories = categories ?? [];
   const expenseCategories = allCategories.filter(c => c.type === "expense");
@@ -75,54 +79,60 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
   const formatCurrency = (amount) =>
     new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(amount);
 
-  const monthFiltered = selectedMonth
-    ? transactions.filter((tx) => isInCycle(tx.date, selectedMonth, cycleDay))
-    : transactions;
+  const monthFiltered = useMemo(() =>
+    selectedMonth
+      ? transactions.filter((tx) => isInCycle(tx.date, selectedMonth, cycleDay))
+      : transactions,
+    [transactions, selectedMonth, cycleDay]
+  );
 
-  const personFiltered =
-    active === "both"
-      ? monthFiltered
-      : monthFiltered.filter((tx) => tx.person === active || tx.person === "both");
+  const filteredTransactions = useMemo(() => {
+    const personFiltered =
+      active === "both"
+        ? monthFiltered
+        : monthFiltered.filter((tx) => tx.person === active || tx.person === "both");
 
-  const filteredTransactions = personFiltered
-    .filter((tx) => {
-      if (typeTab !== "all" && tx.type !== typeTab) return false;
-      const cat = getCatInfo(tx.type, tx.category);
-      if (filters.search) {
-        const q = filters.search.toLowerCase();
-        if (!cat.label.toLowerCase().includes(q) && !(tx.description ?? "").toLowerCase().includes(q)) return false;
-      }
-      if (filters.dateFrom && tx.date < filters.dateFrom) return false;
-      if (filters.dateTo && tx.date > filters.dateTo) return false;
-      if (filters.category && tx.category !== filters.category) return false;
-      if (filters.minAmount && Number(tx.amount) < Number(filters.minAmount)) return false;
-      if (filters.maxAmount && Number(tx.amount) > Number(filters.maxAmount)) return false;
-      if (filters.paymentMethod && tx.paymentMethod !== filters.paymentMethod) return false;
-      return true;
-    })
-    .sort((a, b) => b.date.localeCompare(a.date));
+    return personFiltered
+      .filter((tx) => {
+        if (typeTab !== "all" && tx.type !== typeTab) return false;
+        const cat = getCatInfo(tx.type, tx.category);
+        if (filters.search) {
+          const q = filters.search.toLowerCase();
+          if (!cat.label.toLowerCase().includes(q) && !(tx.description ?? "").toLowerCase().includes(q)) return false;
+        }
+        if (filters.dateFrom && tx.date < filters.dateFrom) return false;
+        if (filters.dateTo && tx.date > filters.dateTo) return false;
+        if (filters.category && tx.category !== filters.category) return false;
+        if (filters.minAmount && Number(tx.amount) < Number(filters.minAmount)) return false;
+        if (filters.maxAmount && Number(tx.amount) > Number(filters.maxAmount)) return false;
+        if (filters.paymentMethod && tx.paymentMethod !== filters.paymentMethod) return false;
+        return true;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }, [monthFiltered, active, typeTab, filters, expenseCategories, incomeCategories]);
 
   const recurringTxs = filteredTransactions.filter((tx) => tx.recurring);
   const regularTxs   = filteredTransactions.filter((tx) => !tx.recurring);
 
+  // #1: use the parent-provided removeTransaction which correctly dispatches
+  // recurring virtual IDs (recurring-*) to removeRecurring via Body.jsx
   const handleDelete = (tx) => {
     removeTransaction(tx.id);
+    if (tx._isRecurringVirtual) return;
     setUndoItem(tx);
-    if (undoTimer) clearTimeout(undoTimer);
-    const t = setTimeout(() => setUndoItem(null), 4000);
-    setUndoTimer(t);
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndoItem(null), 4000);
   };
 
   const handleUndo = () => {
     if (!undoItem) return;
-    clearTimeout(undoTimer);
+    clearTimeout(undoTimer.current);
+    undoTimer.current = null;
     restoreTransaction(undoItem);
     setUndoItem(null);
   };
 
-  useEffect(() => () => { if (undoTimer) clearTimeout(undoTimer); }, []);
-
-  const exportCSV = async () => {
+  const exportPDF = async () => {
     await exportHTMLReport({
       transactions: monthFiltered,
       categories: allCategories,
@@ -181,7 +191,7 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
                 {hasActiveFilters ? "פעיל" : "סינון"}
               </IconBtn>
               {filteredTransactions.length > 0 && (
-                <IconBtn onClick={exportCSV}>📄 PDF</IconBtn>
+                <IconBtn onClick={exportPDF}>📄 PDF</IconBtn>
               )}
             </CardActions>
           </CardHeader>
@@ -234,7 +244,7 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
                 <SwipeableRow key={tx.id} onDelete={() => handleDelete(tx)}>
                   <TxRow>
                     <TxIcon $type={tx.type}>{cat.emoji}</TxIcon>
-                    <TxInfo onClick={() => setActivityPage({ page: "edit", tx })}>
+                    <TxInfo onClick={() => setActivityPage({ page: tx._isRecurringVirtual ? "edit-recurring" : "edit", tx: tx._isRecurringVirtual ? { id: tx._templateId, type: tx.type, amount: tx.amount, category: tx.category, description: tx.description, person: tx.person, paymentMethod: tx.paymentMethod, recurring: true } : tx })}>
                       <TxTitle>{cat.label}</TxTitle>
                       {tx.description && <TxDesc>{tx.description}</TxDesc>}
                       <TxMeta>

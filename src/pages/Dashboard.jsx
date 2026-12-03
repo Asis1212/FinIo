@@ -76,10 +76,10 @@ function Dashboard({ transactions, allTransactions, setActivityPage, budgets, se
 
   const activeCats = catData.filter(c => c.spent > 0);
 
-  // 5 most recent expense transactions this month
+  // 5 most recent expense transactions this month (including recurring virtual entries)
   const recentExpenses = useMemo(() =>
     monthTx
-      .filter(tx => tx.type === "expense" && !tx.recurring)
+      .filter(tx => tx.type === "expense")
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 5),
     [monthTx]
@@ -89,7 +89,7 @@ function Dashboard({ transactions, allTransactions, setActivityPage, budgets, se
   const p2Name = profile?.personTwoName ?? "נויה";
 
   // Month navigation
-  const monthsList = useMemo(() => buildCycleList(12, cycleDay), [cycleDay]);
+  const monthsList = useMemo(() => buildCycleList(24, cycleDay), [cycleDay]);
 
   const currentIdx = monthsList.indexOf(selectedMonth);
   const canGoBack    = currentIdx < monthsList.length - 1;
@@ -109,7 +109,7 @@ function Dashboard({ transactions, allTransactions, setActivityPage, budgets, se
     const cleaned = {};
     for (const [k, v] of Object.entries(budgetDraft)) {
       const n = parseFloat(v);
-      if (n > 0) cleaned[k] = n;
+      if (!isNaN(n) && n > 0) cleaned[k] = n;
     }
     setBudgets(cleaned);
     setShowBudgetModal(false);

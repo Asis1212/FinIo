@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import styled from "styled-components";
 import { isInCycle } from "../utils/monthUtils";
 
@@ -13,14 +13,18 @@ function Categories({ categories, setCategories, budgets, setBudgets, transactio
 
   const displayed = categories.filter(c => c.type === tab);
 
-  const getSpent = (catId) => {
+  const spentByCategory = useMemo(() => {
     const monthTx = selectedMonth
       ? transactions.filter(tx => isInCycle(tx.date, selectedMonth, cycleDay))
       : transactions;
-    return monthTx
-      .filter(tx => tx.category === catId && tx.type === "expense")
-      .reduce((s, tx) => s + Number(tx.amount), 0);
-  };
+    const result = {};
+    for (const tx of monthTx) {
+      if (tx.type === "expense") result[tx.category] = (result[tx.category] ?? 0) + Number(tx.amount);
+    }
+    return result;
+  }, [transactions, selectedMonth, cycleDay]);
+
+  const getSpent = (catId) => spentByCategory[catId] ?? 0;
 
   const formatCurrency = (amount) =>
     new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(amount);
@@ -45,15 +49,16 @@ function Categories({ categories, setCategories, budgets, setBudgets, transactio
           ? { ...c, label: draft.name.trim(), emoji: draft.emoji, type: draft.type }
           : c
       ));
-      if (draft.budget) {
+      if ("budget" in draft) {
         const n = parseFloat(draft.budget);
-        if (n > 0) setBudgets(prev => ({ ...prev, [editingCat.id]: n }));
-        else {
+        if (!isNaN(n) && n > 0) {
+          setBudgets(prev => ({ ...prev, [editingCat.id]: n }));
+        } else if (draft.budget === "" || (isNaN(n) && draft.budget !== undefined)) {
           setBudgets(prev => { const next = { ...prev }; delete next[editingCat.id]; return next; });
         }
       }
     } else {
-      const newId = `cat_${Date.now()}`;
+      const newId = crypto.randomUUID();
       setCategories(prev => [...prev, { id: newId, label: draft.name.trim(), emoji: draft.emoji, type: draft.type }]);
       if (draft.budget) {
         const n = parseFloat(draft.budget);
@@ -174,8 +179,13 @@ function Categories({ categories, setCategories, budgets, setBudgets, transactio
                     value={EMOJI_LIST.includes(draft.emoji) ? "" : draft.emoji}
                     onChange={e => {
                       const raw = e.target.value;
-                      const seg = [...new Intl.Segmenter().segment(raw)];
-                      if (seg.length > 0) setDraft(d => ({ ...d, emoji: seg[seg.length - 1].segment }));
+                      if (typeof Intl.Segmenter !== "undefined") {
+                        const seg = [...new Intl.Segmenter().segment(raw)];
+                        if (seg.length > 0) setDraft(d => ({ ...d, emoji: seg[seg.length - 1].segment }));
+                      } else {
+                        const chars = [...raw];
+                        if (chars.length > 0) setDraft(d => ({ ...d, emoji: chars[chars.length - 1] }));
+                      }
                     }}
                   />
                 </EmojiCustomRow>
