@@ -109,6 +109,10 @@ function Categories({ categories, setCategories, budgets, setBudgets, transactio
           const limit = budgets[cat.id];
           const pct = limit ? Math.min(100, (spent / limit) * 100) : 0;
           const status = limit ? (pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok") : null;
+          const spentColor =
+            status === "over" ? "var(--rose)" :
+            status === "warn" ? "#fbbf24" :
+            "var(--violet)";
 
           return (
             <CatCard key={cat.id}>
@@ -119,11 +123,11 @@ function Categories({ categories, setCategories, budgets, setBudgets, transactio
                   {tab === "expense" && (
                     <CatMeta>
                       {spent > 0 ? (
-                        <span style={{ color: status === "over" ? "#f472b6" : status === "warn" ? "#fbbf24" : "#a5b4fc" }}>
+                        <span style={{ color: spentColor }}>
                           {formatCurrency(spent)} {limit ? `/ ${formatCurrency(limit)}` : ""}
                         </span>
                       ) : (
-                        <span style={{ color: "#4a5568" }}>אין הוצאות החודש</span>
+                        <span style={{ color: "var(--text-muted)" }}>אין הוצאות החודש</span>
                       )}
                     </CatMeta>
                   )}
@@ -266,24 +270,24 @@ const PageHeader = styled.div`
 const PageTitle = styled.div`
   font-size: 22px;
   font-weight: 800;
-  color: #f0f4ff;
+  color: var(--text-primary);
   letter-spacing: -0.5px;
 `;
 
 const AddFab = styled.button`
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 300;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+  box-shadow: 0 4px 14px rgba(124,108,252,0.4);
   line-height: 1;
   padding-bottom: 1px;
 
@@ -292,11 +296,11 @@ const AddFab = styled.button`
 
 const TabRow = styled.div`
   display: flex;
-  background: #161b27;
+  background: var(--card);
   border-radius: 14px;
   padding: 4px;
   margin-bottom: 16px;
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
 `;
 
 const TabBtn = styled.button`
@@ -309,8 +313,8 @@ const TabBtn = styled.button`
   font-size: 14px;
   font-weight: 600;
   transition: all 0.18s;
-  background: ${({ $active }) => $active ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "transparent"};
-  color: ${({ $active }) => $active ? "white" : "#4a5568"};
+  background: ${({ $active }) => $active ? "linear-gradient(135deg, #7c6cfc, #5b4de8)" : "transparent"};
+  color: ${({ $active }) => $active ? "white" : "var(--text-muted)"};
   box-shadow: ${({ $active }) => $active ? "0 4px 12px rgba(0,0,0,0.3)" : "none"};
 `;
 
@@ -334,7 +338,7 @@ const AddFirstBtn = styled.button`
   padding: 10px 20px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -343,10 +347,10 @@ const AddFirstBtn = styled.button`
 `;
 
 const CatCard = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 16px;
   padding: 14px;
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
 `;
 
 const CatMain = styled.div`
@@ -368,18 +372,19 @@ const CatDetails = styled.div`
 const CatName = styled.div`
   font-weight: 600;
   font-size: 15px;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const CatMeta = styled.div`
   font-size: 12px;
   margin-top: 2px;
+  font-family: var(--font-numeric);
 `;
 
 const MiniBar = styled.div`
-  height: 4px;
-  background: #0d1117;
-  border-radius: 4px;
+  height: 3px;
+  background: var(--bg);
+  border-radius: 3px;
   overflow: hidden;
   margin-top: 6px;
 `;
@@ -387,10 +392,10 @@ const MiniBar = styled.div`
 const MiniBarFill = styled.div`
   height: 100%;
   background: ${({ $status }) =>
-    $status === "over" ? "linear-gradient(90deg,#f472b6,#e11d48)" :
-    $status === "warn" ? "linear-gradient(90deg,#fbbf24,#f59e0b)" :
-    "linear-gradient(90deg,#6366f1,#8b5cf6)"};
-  border-radius: 4px;
+    $status === "over" ? "linear-gradient(90deg, var(--rose), #c41b5b)" :
+    $status === "warn" ? "linear-gradient(90deg, #fbbf24, #f59e0b)" :
+    "linear-gradient(90deg, var(--violet), #5b4de8)"};
+  border-radius: 3px;
   transition: width 0.4s ease;
 `;
 
@@ -401,7 +406,7 @@ const CatActions = styled.div`
 `;
 
 const EditBtn = styled.button`
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.05);
   border: none;
   width: 32px;
   height: 32px;
@@ -414,7 +419,7 @@ const EditBtn = styled.button`
 `;
 
 const DeleteBtn = styled.button`
-  background: rgba(244,114,182,0.1);
+  background: var(--rose-dim);
   border: none;
   width: 32px;
   height: 32px;
@@ -436,13 +441,13 @@ const ModalOverlay = styled.div`
 `;
 
 const ModalSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(99,102,241,0.2);
+  border-top: 1px solid var(--border-accent);
 `;
 
 const ModalHeader = styled.div`
@@ -452,19 +457,19 @@ const ModalHeader = styled.div`
   padding: 18px 20px 12px;
   font-weight: 700;
   font-size: 17px;
-  color: #f0f4ff;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
 `;
 
 const CloseBtn = styled.button`
-  background: rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.06);
   border: none;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -484,10 +489,9 @@ const FieldGroup = styled.div``;
 
 const FieldLabel = styled.div`
   font-size: 11px;
-  font-weight: 600;
-  color: #8b9dc3;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
   margin-bottom: 8px;
 `;
 
@@ -499,10 +503,10 @@ const TypeRow = styled.div`
 const TypePill = styled.button`
   flex: 1;
   padding: 10px 0;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
   border-radius: 12px;
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.15)" : "#1e2535"};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#4a5568"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-muted)"};
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -521,8 +525,8 @@ const EmojiPreview = styled.div`
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(99,102,241,0.2);
-  border: 2px solid #6366f1;
+  background: var(--violet-dim);
+  border: 1.5px solid var(--violet);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -533,17 +537,17 @@ const EmojiPreview = styled.div`
 const EmojiCustomInput = styled.input`
   flex: 1;
   padding: 10px 12px;
-  border: 2px solid rgba(255,255,255,0.06);
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   font-size: 20px;
   font-family: inherit;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   outline: none;
   text-align: right;
 
-  &::placeholder { font-size: 13px; color: #2d3748; }
-  &:focus { border-color: #6366f1; }
+  &::placeholder { font-size: 13px; color: var(--text-muted); }
+  &:focus { border-color: var(--violet); }
 `;
 
 const EmojiGrid = styled.div`
@@ -556,8 +560,8 @@ const EmojiBtn = styled.button`
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.2)" : "#1e2535"};
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
   font-size: 20px;
   cursor: pointer;
   display: flex;
@@ -571,22 +575,22 @@ const EmojiBtn = styled.button`
 const ModalInput = styled.input`
   width: 100%;
   padding: 12px 14px;
-  border: 2px solid rgba(255,255,255,0.06);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 15px;
   font-family: inherit;
   outline: none;
   text-align: right;
 
-  &::placeholder { color: #2d3748; }
-  &:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+  &::placeholder { color: var(--text-muted); }
+  &:focus { border-color: var(--violet); }
 `;
 
 const ModalFooter = styled.div`
   padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--border);
 `;
 
 const SaveBtn = styled.button`
@@ -594,18 +598,18 @@ const SaveBtn = styled.button`
   padding: 14px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+  box-shadow: 0 4px 20px rgba(124,108,252,0.4);
   opacity: ${({ disabled }) => disabled ? 0.5 : 1};
 `;
 
 const ConfirmSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
@@ -613,7 +617,7 @@ const ConfirmSheet = styled.div`
   flex-direction: column;
   align-items: center;
   text-align: center;
-  border-top: 1px solid rgba(244,114,182,0.2);
+  border-top: 1px solid rgba(255,79,139,0.15);
 `;
 
 const ConfirmEmoji = styled.div`
@@ -624,13 +628,13 @@ const ConfirmEmoji = styled.div`
 const ConfirmTitle = styled.div`
   font-size: 18px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin-bottom: 6px;
 `;
 
 const ConfirmSub = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-bottom: 24px;
 `;
 
@@ -643,10 +647,10 @@ const ConfirmActions = styled.div`
 const CancelBtn = styled.button`
   flex: 1;
   padding: 13px;
-  border: 2px solid rgba(255,255,255,0.08);
+  border: 1.5px solid var(--border);
   border-radius: 14px;
   background: transparent;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -658,21 +662,21 @@ const DeleteConfirmBtn = styled.button`
   padding: 13px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f472b6, #e11d48);
+  background: linear-gradient(135deg, var(--rose), #c41b5b);
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 16px rgba(244,114,182,0.3);
+  box-shadow: 0 4px 16px rgba(255,79,139,0.3);
 `;
 
 const BudgetSummaryBar = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(99,102,241,0.1);
-  border: 1px solid rgba(99,102,241,0.2);
+  background: var(--violet-dim);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
   padding: 12px 16px;
   margin-bottom: 14px;
@@ -681,11 +685,12 @@ const BudgetSummaryBar = styled.div`
 const BudgetSummaryLabel = styled.div`
   font-size: 13px;
   font-weight: 600;
-  color: #8b9dc3;
+  color: var(--text-secondary);
 `;
 
 const BudgetSummaryVal = styled.div`
   font-size: 20px;
   font-weight: 800;
-  color: #a5b4fc;
+  color: var(--violet);
+  font-family: var(--font-numeric);
 `;

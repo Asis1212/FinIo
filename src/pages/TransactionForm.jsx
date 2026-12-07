@@ -21,7 +21,7 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
   const [formData, setFormData] = useState(
     isEdit
       ? { type: editTx.type, date: editTx.date, amount: editTx.amount, category: editTx.category, person: editTx.person ?? null, description: editTx.description || "", paymentMethod: editTx.paymentMethod || "", recurring: !!editTx.recurring, installments: false, installmentCount: 2, installmentIndex: editTx.installmentIndex ?? null, installmentTotal: editTx.installmentTotal ?? null }
-      : { type: "expense", date: new Date().toISOString().slice(0, 10), recurring: recurringLocked ? true : false, person: null, paymentMethod: "", description: "", installments: false, installmentCount: 2 }
+      : { type: "expense", date: new Date().toISOString().slice(0, 10), recurring: recurringLocked, person: null, paymentMethod: "", description: "", installments: false, installmentCount: 2 }
   );
 
   const currentCats = formData.type === "expense" ? expenseCategories : incomeCategories;
@@ -188,7 +188,7 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
                 onClick={() => setFormData(f => ({ ...f, category: cat.id }))}
               >
                 <span style={{ fontSize: 20 }}>{cat.emoji}</span>
-                <CatLabel>{cat.label}</CatLabel>
+                <CatLabel $active={formData.category === cat.id}>{cat.label}</CatLabel>
               </CatBtn>
             ))}
           </CategoryGrid>
@@ -231,14 +231,14 @@ function TransactionForm({ setActivityPage, toast, setToast, addTransaction, edi
           </PersonRow>
 
           {!recurringLocked && (
-            <SectionLabel style={{ marginTop: 20 }}>תאריך</SectionLabel>
-          )}
-          {!recurringLocked && (
-            <DateInput
-              type="date"
-              value={formData.date}
-              onChange={e => setFormData(f => ({ ...f, date: e.target.value }))}
-            />
+            <>
+              <SectionLabel style={{ marginTop: 20 }}>תאריך</SectionLabel>
+              <DateInput
+                type="date"
+                value={formData.date}
+                onChange={e => setFormData(f => ({ ...f, date: e.target.value }))}
+              />
+            </>
           )}
 
           <SectionLabel style={{ marginTop: 20 }}>אמצעי תשלום</SectionLabel>
@@ -333,9 +333,9 @@ const PageHeader = styled.div`
 `;
 
 const BackBtn = styled.button`
-  background: rgba(255,255,255,0.06);
-  border: none;
-  color: #8b9dc3;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -345,26 +345,29 @@ const BackBtn = styled.button`
   align-items: center;
   justify-content: center;
   font-family: inherit;
+  transition: background 0.15s;
+  &:active { background: var(--violet-dim); color: var(--violet); }
 `;
 
 const PageTitle = styled.div`
   font-size: 18px;
   font-weight: 800;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const StepLabel = styled.div`
   font-size: 13px;
-  color: #4a5568;
+  color: var(--text-muted);
   font-weight: 600;
   width: 36px;
   text-align: center;
+  font-family: var(--font-numeric);
 `;
 
 const DeleteTxBtn = styled.button`
   background: none;
   border: none;
-  color: #f472b6;
+  color: var(--rose);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -376,8 +379,8 @@ const DeleteTxBtn = styled.button`
 `;
 
 const ProgressTrack = styled.div`
-  height: 3px;
-  background: rgba(255,255,255,0.06);
+  height: 2px;
+  background: var(--border);
   border-radius: 2px;
   margin-bottom: 16px;
   overflow: hidden;
@@ -389,16 +392,16 @@ const ProgressFill = styled.div`
   transition: width 0.3s ease;
   background: ${({ $type }) =>
     $type === "expense"
-      ? "linear-gradient(90deg, #6366f1, #f472b6)"
-      : "linear-gradient(90deg, #6366f1, #22d3a5)"};
+      ? "linear-gradient(90deg, var(--violet), var(--rose))"
+      : "linear-gradient(90deg, var(--violet), var(--teal))"};
 `;
 
 const Card = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px;
   padding: 20px 16px;
-  border: 1px solid rgba(255,255,255,0.05);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 28px rgba(0,0,0,0.35);
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -406,7 +409,7 @@ const Card = styled.div`
 
 const TypeToggle = styled.div`
   display: flex;
-  background: #0d1117;
+  background: var(--bg);
   border-radius: 14px;
   padding: 4px;
   margin-bottom: 20px;
@@ -426,29 +429,35 @@ const TypeBtn = styled.button`
   background: ${({ $active, $type }) =>
     $active
       ? $type === "expense"
-        ? "linear-gradient(135deg, #f472b6, #e11d48)"
-        : "linear-gradient(135deg, #22d3a5, #059669)"
-      : "rgba(255,255,255,0.05)"};
-  color: ${({ $active }) => $active ? "white" : "#8b9dc3"};
-  box-shadow: ${({ $active }) => $active ? "0 4px 14px rgba(0,0,0,0.3)" : "none"};
+        ? "linear-gradient(135deg, #ff4f8b, #c41b5b)"
+        : "linear-gradient(135deg, #00e5b4, #00a37f)"
+      : "rgba(255,255,255,0.04)"};
+  color: ${({ $active }) => $active ? "white" : "var(--text-secondary)"};
+  box-shadow: ${({ $active }) => $active ? "0 4px 16px rgba(0,0,0,0.3)" : "none"};
 `;
 
 const AmountSection = styled.div`
   display: flex;
   align-items: center;
-  background: #0d1117;
+  background: var(--bg);
   border-radius: 16px;
   padding: 0 16px;
   margin-bottom: 24px;
-  border: 2px solid rgba(255,255,255,0.08);
+  border: 1.5px solid var(--border);
   direction: ltr;
+  transition: border-color 0.15s;
+
+  &:focus-within {
+    border-color: var(--violet);
+  }
 `;
 
 const AmountPrefix = styled.div`
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
-  color: #8b9dc3;
+  color: var(--text-muted);
   margin-right: 8px;
+  font-family: var(--font-numeric);
 `;
 
 const AmountInput = styled.input`
@@ -458,22 +467,22 @@ const AmountInput = styled.input`
   background: transparent;
   font-size: 42px;
   font-weight: 900;
-  color: #f0f4ff;
+  color: var(--text-primary);
   text-align: left;
   outline: none;
-  font-family: inherit;
+  font-family: var(--font-numeric);
   letter-spacing: -1px;
   min-width: 0;
 
-  &::placeholder { color: #2d3748; }
+  &::placeholder { color: var(--text-muted); }
 `;
 
 const SectionLabel = styled.div`
-  font-size: 12px;
-  font-weight: 600;
-  color: #8b9dc3;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
   margin-bottom: 10px;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.08em;
 `;
 
 const CategoryGrid = styled.div`
@@ -487,9 +496,9 @@ const CatBtn = styled.button`
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
   border-radius: 12px;
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.15)" : "#1e2535"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
   cursor: pointer;
   font-family: inherit;
   text-align: right;
@@ -499,25 +508,25 @@ const CatBtn = styled.button`
 const CatLabel = styled.span`
   font-size: 13px;
   font-weight: 500;
-  color: #c7d2e8;
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-secondary)"};
   flex: 1;
   text-align: right;
 `;
 
 const DescInput = styled.input`
   width: 100%;
-  background: #1e2535;
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--card-elevated);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
-  color: #f0f4ff;
+  color: var(--text-primary);
   font-size: 14px;
   font-family: inherit;
   outline: none;
   box-sizing: border-box;
 
-  &::placeholder { color: #4a5568; }
-  &:focus { border-color: rgba(99,102,241,0.4); }
+  &::placeholder { color: var(--text-muted); }
+  &:focus { border-color: var(--violet); }
 `;
 
 const PersonRow = styled.div`
@@ -532,25 +541,25 @@ const PersonBtn = styled.button`
   align-items: center;
   gap: 6px;
   padding: 14px 6px;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
   border-radius: 14px;
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.15)" : "#1e2535"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
   font-weight: ${({ $active }) => $active ? 700 : 400};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#8b9dc3"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-secondary)"};
   transition: all 0.15s;
 `;
 
 const DateInput = styled.input`
   width: 100%;
   max-width: 100%;
-  background: #1e2535;
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--card-elevated);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   padding: 12px 14px;
-  color: #f0f4ff;
+  color: var(--text-primary);
   font-size: 16px;
   font-family: inherit;
   outline: none;
@@ -559,7 +568,7 @@ const DateInput = styled.input`
   -webkit-appearance: none;
   appearance: none;
 
-  &:focus { border-color: rgba(99,102,241,0.4); }
+  &:focus { border-color: var(--violet); }
 `;
 
 const PaymentGrid = styled.div`
@@ -574,14 +583,14 @@ const PayBtn = styled.button`
   align-items: center;
   gap: 4px;
   padding: 10px 4px;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
   border-radius: 12px;
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.15)" : "#1e2535"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
   cursor: pointer;
   font-family: inherit;
   font-size: 11px;
   font-weight: ${({ $active }) => $active ? 700 : 400};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#8b9dc3"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-secondary)"};
   transition: all 0.15s;
 `;
 
@@ -592,15 +601,18 @@ const NextBtn = styled.button`
   border-radius: 14px;
   background: ${({ $type }) =>
     $type === "expense"
-      ? "linear-gradient(135deg, #6366f1, #8b5cf6)"
-      : "linear-gradient(135deg, #22d3a5, #059669)"};
+      ? "linear-gradient(135deg, #7c6cfc, #5b4de8)"
+      : "linear-gradient(135deg, #00e5b4, #00a37f)"};
   color: white;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
   margin-top: 20px;
-  box-shadow: 0 6px 24px rgba(99,102,241,0.3);
+  box-shadow: ${({ $type }) =>
+    $type === "expense"
+      ? "0 6px 24px rgba(124,108,252,0.4)"
+      : "0 6px 24px rgba(0,229,180,0.3)"};
   transition: transform 0.15s;
 
   &:active { transform: scale(0.98); }
@@ -613,9 +625,9 @@ const RecurringRow = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  border: 2px solid ${({ $on }) => $on ? "rgba(99,102,241,0.3)" : "rgba(255,255,255,0.06)"};
+  border: 1.5px solid ${({ $on }) => $on ? "var(--border-accent)" : "var(--border)"};
   border-radius: 14px;
-  background: ${({ $on }) => $on ? "rgba(99,102,241,0.08)" : "#1e2535"};
+  background: ${({ $on }) => $on ? "var(--violet-dim)" : "var(--card-elevated)"};
   cursor: pointer;
   margin-top: 16px;
   user-select: none;
@@ -631,20 +643,20 @@ const RecurringLeft = styled.div`
 const RecurringTitle = styled.div`
   font-weight: 600;
   font-size: 13px;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const RecurringSub = styled.div`
   font-size: 11px;
-  color: #8b9dc3;
+  color: var(--text-muted);
   margin-top: 1px;
 `;
 
 const Toggle = styled.div`
-  width: 44px;
-  height: 24px;
+  width: 42px;
+  height: 23px;
   border-radius: 12px;
-  background: ${({ $on }) => $on ? "#6366f1" : "#2d3748"};
+  background: ${({ $on }) => $on ? "var(--violet)" : "var(--text-muted)"};
   position: relative;
   transition: background 0.2s;
   flex-shrink: 0;
@@ -653,9 +665,9 @@ const Toggle = styled.div`
 const ToggleThumb = styled.div`
   position: absolute;
   top: 3px;
-  left: ${({ $on }) => $on ? "23px" : "3px"};
-  width: 18px;
-  height: 18px;
+  left: ${({ $on }) => $on ? "21px" : "3px"};
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   background: white;
   box-shadow: 0 1px 4px rgba(0,0,0,0.3);
@@ -674,9 +686,9 @@ const InstallmentBtn = styled.button`
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.08);
-  background: #1e2535;
-  color: #f0f4ff;
+  border: 1.5px solid var(--border);
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 22px;
   font-weight: 700;
   cursor: pointer;
@@ -685,29 +697,31 @@ const InstallmentBtn = styled.button`
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
-  &:active { background: rgba(99,102,241,0.2); }
+  &:active { background: var(--violet-dim); border-color: var(--violet); }
 `;
 
 const InstallmentCount = styled.div`
   font-size: 28px;
   font-weight: 900;
-  color: #a5b4fc;
+  color: var(--violet);
   min-width: 64px;
   text-align: center;
   letter-spacing: -1px;
+  font-family: var(--font-numeric);
 `;
 
 const InstallmentNote = styled.div`
   text-align: center;
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-top: 4px;
+  font-family: var(--font-numeric);
 `;
 
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.65);
   z-index: 200;
   display: flex;
   align-items: flex-end;
@@ -715,25 +729,25 @@ const ModalOverlay = styled.div`
 `;
 
 const ConfirmSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 20px 20px 0 0;
   padding: 28px 24px 36px;
   width: 100%;
   max-width: 480px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
 `;
 
 const ConfirmTitle = styled.div`
   font-size: 18px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   text-align: center;
   margin-bottom: 8px;
 `;
 
 const ConfirmSub = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   text-align: center;
   margin-bottom: 24px;
 `;
@@ -747,9 +761,9 @@ const CancelBtn = styled.button`
   flex: 1;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
   background: transparent;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -760,7 +774,7 @@ const DeleteConfirmBtn = styled.button`
   padding: 14px;
   border-radius: 12px;
   border: none;
-  background: #f472b6;
+  background: var(--rose);
   color: #fff;
   font-size: 15px;
   font-weight: 700;

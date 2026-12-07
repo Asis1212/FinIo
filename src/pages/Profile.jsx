@@ -435,11 +435,11 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
             <SectionTitle>סיכום כולל</SectionTitle>
             <StatsRow>
               <StatBox>
-                <StatVal style={{ color: "#22d3a5" }}>{formatCurrency(totalIncome)}</StatVal>
+                <StatVal style={{ color: "var(--teal)" }}>{formatCurrency(totalIncome)}</StatVal>
                 <StatLbl>סה״כ הכנסות</StatLbl>
               </StatBox>
               <StatBox>
-                <StatVal style={{ color: "#f472b6" }}>{formatCurrency(totalExpense)}</StatVal>
+                <StatVal style={{ color: "var(--rose)" }}>{formatCurrency(totalExpense)}</StatVal>
                 <StatLbl>סה״כ הוצאות</StatLbl>
               </StatBox>
             </StatsRow>
@@ -462,12 +462,12 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
                   <Bars>
                     <Bar
                       style={{ height: `${(m.income / maxVal) * 80}px` }}
-                      $color="#22d3a5"
+                      $color="var(--teal)"
                       title={`הכנסות: ${formatCurrency(m.income)}`}
                     />
                     <Bar
                       style={{ height: `${(m.expense / maxVal) * 80}px` }}
-                      $color="#f472b6"
+                      $color="var(--rose)"
                       title={`הוצאות: ${formatCurrency(m.expense)}`}
                     />
                   </Bars>
@@ -476,8 +476,8 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
               ))}
             </BarChart>
             <ChartLegend>
-              <LegendItem $color="#22d3a5">הכנסות</LegendItem>
-              <LegendItem $color="#f472b6">הוצאות</LegendItem>
+              <LegendItem $color="var(--teal)">הכנסות</LegendItem>
+              <LegendItem $color="var(--rose)">הוצאות</LegendItem>
             </ChartLegend>
           </Section>
 
@@ -488,7 +488,7 @@ function Profile({ profile, setProfile, transactions, categories, clearAllData, 
                 <CatStatRow key={cat.id}>
                   <CatStatLeft>
                     <span style={{ fontSize: 20 }}>{cat.emoji}</span>
-                    <span style={{ color: "#c7d2e8", fontSize: 13, fontWeight: 500 }}>{cat.label}</span>
+                    <span style={{ color: "var(--text-secondary)", fontSize: 13, fontWeight: 500 }}>{cat.label}</span>
                   </CatStatLeft>
                   <CatStatRight>
                     <CatStatAmount>{formatCurrency(cat.total)}</CatStatAmount>
@@ -597,24 +597,24 @@ const Page = styled.div`
 const PageTitle = styled.div`
   font-size: 22px;
   font-weight: 800;
-  color: #f0f4ff;
+  color: var(--text-primary);
   letter-spacing: -0.5px;
   margin-bottom: 20px;
 `;
 
 const Section = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 20px;
   padding: 16px;
   margin-bottom: 14px;
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
   box-shadow: 0 2px 16px rgba(0,0,0,0.2);
 `;
 
 const SectionTitle = styled.div`
   font-weight: 700;
   font-size: 15px;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin-bottom: 14px;
 `;
 
@@ -625,22 +625,22 @@ const PersonCards = styled.div`
 
 const PersonCard = styled.div`
   flex: 1;
-  background: #1e2535;
+  background: var(--card-elevated);
   border-radius: 16px;
   padding: 16px;
   text-align: center;
   cursor: pointer;
-  border: 1px solid rgba(99,102,241,0.1);
+  border: 1px solid var(--border-accent);
   transition: border-color 0.15s;
 
-  &:active { border-color: rgba(99,102,241,0.4); }
+  &:active { border-color: var(--violet); }
 `;
 
 const PersonAvatar = styled.div`
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   font-size: 22px;
   font-weight: 700;
@@ -653,7 +653,7 @@ const PersonAvatar = styled.div`
 const PersonName = styled.div`
   font-weight: 700;
   font-size: 15px;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin-bottom: 2px;
 `;
 
@@ -664,7 +664,7 @@ const PersonEmoji = styled.div`
 
 const EditHint = styled.div`
   font-size: 11px;
-  color: #4a5568;
+  color: var(--text-muted);
 `;
 
 const SaveIncomeBtn = styled.button`
@@ -674,8 +674,8 @@ const SaveIncomeBtn = styled.button`
   border: none;
   border-radius: 12px;
   background: ${({ $saved }) => $saved
-    ? "linear-gradient(135deg, #22d3a5, #059669)"
-    : "linear-gradient(135deg, #6366f1, #8b5cf6)"};
+    ? "linear-gradient(135deg, var(--teal), #00a37f)"
+    : "linear-gradient(135deg, #7c6cfc, #5b4de8)"};
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -686,8 +686,8 @@ const SaveIncomeBtn = styled.button`
 
 const TitheBox = styled.div`
   margin-top: 14px;
-  background: rgba(99,102,241,0.07);
-  border: 1px solid rgba(99,102,241,0.18);
+  background: var(--violet-dim);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
   padding: 14px;
 `;
@@ -701,25 +701,26 @@ const TitheRow = styled.div`
 
 const TitheLabel = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-weight: 500;
 `;
 
 const TitheValue = styled.div`
   font-size: 15px;
   font-weight: 700;
-  color: ${({ $highlight }) => $highlight ? "#a5b4fc" : "#f0f4ff"};
+  color: ${({ $highlight }) => $highlight ? "var(--violet)" : "var(--text-primary)"};
+  font-family: var(--font-numeric);
 `;
 
 const TitheDivider = styled.div`
   height: 1px;
-  background: rgba(255,255,255,0.06);
+  background: var(--border);
   margin: 8px 0;
 `;
 
 const TitheSub = styled.div`
   font-size: 12px;
-  color: #6366f1;
+  color: var(--violet);
   font-weight: 600;
   margin-top: 8px;
   text-align: center;
@@ -736,7 +737,7 @@ const IncomeItem = styled.div`
 
 const IncomeLabel = styled.div`
   font-size: 12px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-bottom: 6px;
   font-weight: 500;
 `;
@@ -744,18 +745,18 @@ const IncomeLabel = styled.div`
 const IncomeInput = styled.input`
   width: 100%;
   padding: 10px 12px;
-  border: 2px solid rgba(255,255,255,0.06);
+  border: 2px solid var(--border);
   border-radius: 12px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 15px;
   font-family: inherit;
   outline: none;
   text-align: right;
   direction: ltr;
 
-  &::placeholder { color: #2d3748; }
-  &:focus { border-color: #6366f1; }
+  &::placeholder { color: var(--text-muted); }
+  &:focus { border-color: var(--violet); }
 `;
 
 const CycleDayRow = styled.div`
@@ -764,8 +765,8 @@ const CycleDayRow = styled.div`
   align-items: center;
   margin-top: 14px;
   padding: 12px 14px;
-  background: rgba(99,102,241,0.06);
-  border: 1px solid rgba(99,102,241,0.12);
+  background: var(--violet-dim);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
 `;
 
@@ -776,8 +777,8 @@ const SaveSettingsBtn = styled.button`
   border: none;
   border-radius: 12px;
   background: ${({ $saved }) => $saved
-    ? "linear-gradient(135deg, #22d3a5, #059669)"
-    : "linear-gradient(135deg, #6366f1, #8b5cf6)"};
+    ? "linear-gradient(135deg, var(--teal), #00a37f)"
+    : "linear-gradient(135deg, #7c6cfc, #5b4de8)"};
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -788,24 +789,24 @@ const SaveSettingsBtn = styled.button`
 
 const SettingHint = styled.div`
   font-size: 11px;
-  color: #4a5568;
+  color: var(--text-muted);
   margin-top: 2px;
 `;
 
 const CycleDayInput = styled.input`
   width: 56px;
   padding: 8px 10px;
-  border: 2px solid rgba(99,102,241,0.2);
+  border: 2px solid var(--border-accent);
   border-radius: 10px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 700;
   font-family: inherit;
   outline: none;
   text-align: center;
 
-  &:focus { border-color: #6366f1; }
+  &:focus { border-color: var(--violet); }
 `;
 
 const SettingRow = styled.div`
@@ -816,23 +817,23 @@ const SettingRow = styled.div`
 
 const SettingLabel = styled.div`
   font-size: 14px;
-  color: #c7d2e8;
+  color: var(--text-secondary);
   font-weight: 500;
 `;
 
 const CurrencySelect = styled.select`
   padding: 8px 12px;
-  border: 2px solid rgba(99,102,241,0.2);
+  border: 2px solid var(--border-accent);
   border-radius: 10px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 14px;
   font-family: inherit;
   outline: none;
   cursor: pointer;
 
-  &:focus { border-color: #6366f1; }
-  option { background: #161b27; }
+  &:focus { border-color: var(--violet); }
+  option { background: var(--card); }
 `;
 
 const StatsRow = styled.div`
@@ -843,7 +844,7 @@ const StatsRow = styled.div`
 
 const StatBox = styled.div`
   flex: 1;
-  background: #1e2535;
+  background: var(--card-elevated);
   border-radius: 14px;
   padding: 12px;
   text-align: center;
@@ -854,11 +855,12 @@ const StatVal = styled.div`
   font-weight: 800;
   letter-spacing: -0.5px;
   margin-bottom: 4px;
+  font-family: var(--font-numeric);
 `;
 
 const StatLbl = styled.div`
   font-size: 11px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
 `;
 
 const TopCatBadge = styled.div`
@@ -866,21 +868,21 @@ const TopCatBadge = styled.div`
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: rgba(99,102,241,0.08);
-  border: 1px solid rgba(99,102,241,0.15);
+  background: var(--violet-dim);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
 `;
 
 const TopCatText = styled.div``;
 const TopCatLabel = styled.div`
   font-size: 11px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-weight: 500;
 `;
 const TopCatName = styled.div`
   font-size: 14px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const BarChart = styled.div`
@@ -919,7 +921,7 @@ const Bar = styled.div`
 
 const BarLabel = styled.div`
   font-size: 10px;
-  color: #4a5568;
+  color: var(--text-muted);
   position: absolute;
   bottom: -20px;
   white-space: nowrap;
@@ -937,7 +939,7 @@ const LegendItem = styled.div`
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
 
   &::before {
     content: "";
@@ -954,7 +956,7 @@ const CatStatRow = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--border);
   &:last-child { border-bottom: none; }
 `;
 
@@ -973,14 +975,16 @@ const CatStatRight = styled.div`
 const CatStatAmount = styled.div`
   font-size: 14px;
   font-weight: 600;
-  color: #f472b6;
+  color: var(--rose);
+  font-family: var(--font-numeric);
 `;
 
 const CatStatPct = styled.div`
   font-size: 12px;
-  color: #4a5568;
+  color: var(--text-muted);
   min-width: 30px;
   text-align: left;
+  font-family: var(--font-numeric);
 `;
 
 const DataBtn = styled.button`
@@ -988,15 +992,15 @@ const DataBtn = styled.button`
   padding: 13px;
   border-radius: 14px;
   background: ${({ $danger }) =>
-    $danger ? "rgba(244,114,182,0.1)" : "rgba(99,102,241,0.1)"};
-  color: ${({ $danger }) => $danger ? "#f472b6" : "#a5b4fc"};
+    $danger ? "var(--rose-dim)" : "var(--violet-dim)"};
+  color: ${({ $danger }) => $danger ? "var(--rose)" : "var(--violet)"};
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
   margin-bottom: 8px;
   border: 1px solid ${({ $danger }) =>
-    $danger ? "rgba(244,114,182,0.15)" : "rgba(99,102,241,0.15)"};
+    $danger ? "rgba(255,79,139,0.2)" : "var(--border-accent)"};
   transition: all 0.15s;
   text-align: center;
 
@@ -1014,13 +1018,13 @@ const ModalOverlay = styled.div`
 `;
 
 const ModalSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-height: 70vh;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(99,102,241,0.2);
+  border-top: 1px solid var(--border-accent);
 `;
 
 const ModalHeader = styled.div`
@@ -1030,19 +1034,19 @@ const ModalHeader = styled.div`
   padding: 18px 20px 12px;
   font-weight: 700;
   font-size: 17px;
-  color: #f0f4ff;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
 `;
 
 const CloseBtn = styled.button`
-  background: rgba(255,255,255,0.08);
+  background: var(--border);
   border: none;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   cursor: pointer;
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1057,22 +1061,22 @@ const ModalBody = styled.div`
 const ModalInput = styled.input`
   width: 100%;
   padding: 14px;
-  border: 2px solid rgba(255,255,255,0.06);
+  border: 2px solid var(--border);
   border-radius: 12px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 18px;
   font-family: inherit;
   outline: none;
   text-align: right;
 
-  &::placeholder { color: #2d3748; }
-  &:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+  &::placeholder { color: var(--text-muted); }
+  &:focus { border-color: var(--violet); box-shadow: 0 0 0 3px var(--violet-dim); }
 `;
 
 const ModalFooter = styled.div`
   padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--border);
 `;
 
 const SaveBtn = styled.button`
@@ -1080,18 +1084,18 @@ const SaveBtn = styled.button`
   padding: 14px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+  box-shadow: 0 4px 16px rgba(124,108,252,0.4);
   opacity: ${({ disabled }) => disabled ? 0.5 : 1};
 `;
 
 const ConfirmSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
@@ -1099,7 +1103,7 @@ const ConfirmSheet = styled.div`
   flex-direction: column;
   align-items: center;
   text-align: center;
-  border-top: 1px solid rgba(244,114,182,0.2);
+  border-top: 1px solid rgba(255,79,139,0.15);
 `;
 
 const ConfirmEmoji = styled.div`
@@ -1110,13 +1114,13 @@ const ConfirmEmoji = styled.div`
 const ConfirmTitle = styled.div`
   font-size: 18px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin-bottom: 6px;
 `;
 
 const ConfirmSub = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-bottom: 24px;
 `;
 
@@ -1129,10 +1133,10 @@ const ConfirmActions = styled.div`
 const CancelBtn = styled.button`
   flex: 1;
   padding: 13px;
-  border: 2px solid rgba(255,255,255,0.08);
+  border: 2px solid var(--border);
   border-radius: 14px;
   background: transparent;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -1144,13 +1148,13 @@ const DeleteConfirmBtn = styled.button`
   padding: 13px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #f472b6, #e11d48);
+  background: linear-gradient(135deg, var(--rose), #c41b5b);
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 16px rgba(244,114,182,0.3);
+  box-shadow: 0 4px 16px rgba(255,79,139,0.3);
 `;
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
@@ -1162,19 +1166,19 @@ const UtilityRow = styled.div`
 
 const UtilityCard = styled.div`
   flex: 1;
-  background: #1e2535;
+  background: var(--card-elevated);
   border-radius: 16px;
   padding: 16px 12px;
   text-align: center;
   cursor: pointer;
-  border: 1px solid rgba(99,102,241,0.1);
+  border: 1px solid var(--border-accent);
   transition: border-color 0.15s;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 
-  &:active { border-color: rgba(99,102,241,0.4); }
+  &:active { border-color: var(--violet); }
 `;
 
 const UtilityCardEmoji = styled.div`
@@ -1185,36 +1189,37 @@ const UtilityCardEmoji = styled.div`
 const UtilityCardLabel = styled.div`
   font-size: 13px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const UtilityCardMeter = styled.div`
   font-size: 15px;
   font-weight: 800;
-  color: #a5b4fc;
+  color: var(--violet);
   letter-spacing: -0.3px;
+  font-family: var(--font-numeric);
 `;
 
 const UtilityCardSub = styled.div`
   font-size: 11px;
-  color: #4a5568;
+  color: var(--text-muted);
 `;
 
 const UtilityCardUsage = styled.div`
   font-size: 11px;
   font-weight: 600;
-  color: ${({ $empty }) => $empty ? "#4a5568" : "#22d3a5"};
+  color: ${({ $empty }) => $empty ? "var(--text-muted)" : "var(--teal)"};
   margin-top: 2px;
 `;
 
 const UtilitySheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(99,102,241,0.2);
+  border-top: 1px solid var(--border-accent);
   position: relative;
 `;
 
@@ -1223,13 +1228,13 @@ const UtilitySheetHeader = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 20px 20px 14px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--border);
 `;
 
 const UtilitySheetTitle = styled.div`
   font-size: 18px;
   font-weight: 800;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const UtilitySheetBody = styled.div`
@@ -1249,7 +1254,7 @@ const UtilityFieldGroup = styled.div`
 const UtilityFieldLabel = styled.div`
   font-size: 12px;
   font-weight: 700;
-  color: #4a5568;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 `;
@@ -1257,10 +1262,10 @@ const UtilityFieldLabel = styled.div`
 const UtilityInput = styled.input`
   width: 100%;
   padding: 12px 14px;
-  border: 1.5px solid rgba(255,255,255,0.07);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 16px;
   font-weight: 600;
   font-family: inherit;
@@ -1268,14 +1273,14 @@ const UtilityInput = styled.input`
   text-align: right;
   box-sizing: border-box;
 
-  &::placeholder { color: #2d3748; font-weight: 400; }
-  &:focus { border-color: #6366f1; }
+  &::placeholder { color: var(--text-muted); font-weight: 400; }
+  &:focus { border-color: var(--violet); }
   &[type="month"] {
     direction: ltr;
     text-align: left;
     font-size: 14px;
     font-weight: 400;
-    color: #f0f4ff;
+    color: var(--text-primary);
     &::-webkit-calendar-picker-indicator { filter: invert(0.7); }
   }
 `;
@@ -1285,22 +1290,23 @@ const CostPreview = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  background: rgba(99,102,241,0.08);
-  border: 1px solid rgba(99,102,241,0.18);
+  background: var(--violet-dim);
+  border: 1px solid var(--border-accent);
   border-radius: 14px;
 `;
 
 const CostPreviewLabel = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-weight: 500;
 `;
 
 const CostPreviewAmount = styled.div`
   font-size: 20px;
   font-weight: 800;
-  color: #a5b4fc;
+  color: var(--violet);
   letter-spacing: -0.5px;
+  font-family: var(--font-numeric);
 `;
 
 const UtilityActions = styled.div`
@@ -1316,24 +1322,24 @@ const AddExpenseBtn = styled.button`
   border: none;
   border-radius: 14px;
   background: ${({ disabled }) => disabled
-    ? "rgba(99,102,241,0.2)"
-    : "linear-gradient(135deg, #6366f1, #8b5cf6)"};
-  color: ${({ disabled }) => disabled ? "#4a5568" : "white"};
+    ? "var(--violet-dim)"
+    : "linear-gradient(135deg, #7c6cfc, #5b4de8)"};
+  color: ${({ disabled }) => disabled ? "var(--text-muted)" : "white"};
   font-size: 15px;
   font-weight: 700;
   cursor: ${({ disabled }) => disabled ? "default" : "pointer"};
   font-family: inherit;
-  box-shadow: ${({ disabled }) => disabled ? "none" : "0 4px 16px rgba(99,102,241,0.35)"};
+  box-shadow: ${({ disabled }) => disabled ? "none" : "0 4px 16px rgba(124,108,252,0.4)"};
   transition: all 0.2s;
 `;
 
 const ResetMeterBtn = styled.button`
   width: 100%;
   padding: 12px;
-  border: 1px solid rgba(244,114,182,0.2);
+  border: 1px solid rgba(255,79,139,0.2);
   border-radius: 14px;
-  background: rgba(244,114,182,0.07);
-  color: #f472b6;
+  background: var(--rose-dim);
+  color: var(--rose);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1348,10 +1354,10 @@ const MonthPickerRow = styled.div`
 const UtilitySelect = styled.select`
   flex: 1;
   padding: 12px 10px;
-  border: 1.5px solid rgba(255,255,255,0.07);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: #1e2535;
-  color: #f0f4ff;
+  background: var(--card-elevated);
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 500;
   font-family: inherit;
@@ -1359,8 +1365,8 @@ const UtilitySelect = styled.select`
   text-align: right;
   box-sizing: border-box;
 
-  &:focus { border-color: #6366f1; }
-  option { background: #161b27; }
+  &:focus { border-color: var(--violet); }
+  option { background: var(--card); }
 `;
 
 const ResetConfirmOverlay = styled.div`
@@ -1375,24 +1381,24 @@ const ResetConfirmOverlay = styled.div`
 `;
 
 const ResetConfirmBox = styled.div`
-  background: #1e2535;
+  background: var(--card-elevated);
   border-radius: 20px;
   padding: 24px;
   width: 100%;
-  border: 1px solid rgba(244,114,182,0.2);
+  border: 1px solid rgba(255,79,139,0.2);
   text-align: center;
 `;
 
 const ResetConfirmTitle = styled.div`
   font-size: 16px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   margin-bottom: 6px;
 `;
 
 const ResetConfirmSub = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-bottom: 20px;
 `;
 
@@ -1404,10 +1410,10 @@ const ResetConfirmActions = styled.div`
 const CancelSmallBtn = styled.button`
   flex: 1;
   padding: 11px;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: transparent;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1419,7 +1425,7 @@ const ResetConfirmBtn = styled.button`
   padding: 11px;
   border: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f472b6, #e11d48);
+  background: linear-gradient(135deg, var(--rose), #c41b5b);
   color: white;
   font-size: 14px;
   font-weight: 700;

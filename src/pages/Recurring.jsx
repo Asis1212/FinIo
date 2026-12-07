@@ -101,19 +101,20 @@ const PageHeader = styled.div`
 const PageTitle = styled.div`
   font-size: 22px;
   font-weight: 800;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const AddBtn = styled.button`
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   border: none;
-  border-radius: 12px;
-  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  padding: 8px 18px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
+  box-shadow: 0 4px 14px rgba(124,108,252,0.4);
 `;
 
 const Section = styled.div`
@@ -121,18 +122,17 @@ const Section = styled.div`
 `;
 
 const SectionTitle = styled.div`
-  font-size: 12px;
-  font-weight: 600;
-  color: #8b9dc3;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
   margin-bottom: 8px;
 `;
 
 const Card = styled.div`
-  background: #161b27;
-  border-radius: 18px;
-  border: 1px solid rgba(255,255,255,0.05);
+  background: var(--card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
   overflow: hidden;
 `;
 
@@ -141,7 +141,7 @@ const Row = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--border);
 
   &:last-child {
     border-bottom: none;
@@ -158,7 +158,7 @@ const Emoji = styled.div`
   font-size: 22px;
   width: 36px;
   height: 36px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.04);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -175,12 +175,12 @@ const RowInfo = styled.div`
 const RowTitle = styled.div`
   font-size: 14px;
   font-weight: 600;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const RowSub = styled.div`
   font-size: 12px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
 `;
 
 const RowRight = styled.div`
@@ -193,7 +193,8 @@ const RowRight = styled.div`
 const Amount = styled.div`
   font-size: 15px;
   font-weight: 700;
-  color: ${({ $type }) => $type === "income" ? "#22d3a5" : "#f472b6"};
+  color: ${({ $type }) => $type === "income" ? "var(--teal)" : "var(--rose)"};
+  font-family: var(--font-numeric);
 `;
 
 const Actions = styled.div`
@@ -202,8 +203,8 @@ const Actions = styled.div`
 `;
 
 const ActionBtn = styled.button`
-  background: ${({ $danger }) => $danger ? "rgba(244,114,182,0.1)" : "rgba(99,102,241,0.1)"};
-  color: ${({ $danger }) => $danger ? "#f472b6" : "#a5b4fc"};
+  background: ${({ $danger }) => $danger ? "var(--rose-dim)" : "var(--violet-dim)"};
+  color: ${({ $danger }) => $danger ? "var(--rose)" : "var(--violet)"};
   border: none;
   border-radius: 8px;
   width: 28px;
@@ -227,17 +228,17 @@ const Empty = styled.div`
 
 const EmptyIcon = styled.div`
   font-size: 48px;
-  opacity: 0.4;
+  opacity: 0.3;
 `;
 
 const EmptyText = styled.div`
   font-size: 16px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-weight: 500;
 `;
 
 const EmptyBtn = styled.button`
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   border: none;
   border-radius: 12px;
@@ -246,12 +247,13 @@ const EmptyBtn = styled.button`
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
+  box-shadow: 0 4px 14px rgba(124,108,252,0.4);
 `;
 
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.65);
   z-index: 200;
   display: flex;
   align-items: flex-end;
@@ -259,25 +261,25 @@ const ModalOverlay = styled.div`
 `;
 
 const ConfirmSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 20px 20px 0 0;
   padding: 28px 24px 36px;
   width: 100%;
   max-width: 480px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
 `;
 
 const ConfirmTitle = styled.div`
   font-size: 18px;
   font-weight: 700;
-  color: #f0f4ff;
+  color: var(--text-primary);
   text-align: center;
   margin-bottom: 8px;
 `;
 
 const ConfirmSub = styled.div`
   font-size: 13px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   text-align: center;
   margin-bottom: 24px;
 `;
@@ -291,9 +293,9 @@ const CancelBtn = styled.button`
   flex: 1;
   padding: 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
   background: transparent;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -305,7 +307,7 @@ const DeleteConfirmBtn = styled.button`
   padding: 14px;
   border-radius: 12px;
   border: none;
-  background: #f472b6;
+  background: var(--rose);
   color: #fff;
   font-size: 15px;
   font-weight: 700;

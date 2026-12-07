@@ -3,6 +3,8 @@ import styled from "styled-components";
 import { isInCycle } from "../utils/monthUtils";
 import { exportHTMLReport } from "../utils/exportReport";
 
+const EMPTY_FILTERS = { search: "", dateFrom: "", dateTo: "", category: "", minAmount: "", maxAmount: "", paymentMethod: "" };
+
 function SwipeableRow({ onDelete, children }) {
   const [offset, setOffset] = useState(0);
   const [swiping, setSwiping] = useState(false);
@@ -46,7 +48,7 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
   const undoTimer = useRef(null);
   const [showFilters, setShowFilters] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
-  const [filters, setFilters] = useState({ search: "", dateFrom: "", dateTo: "", category: "", minAmount: "", maxAmount: "", paymentMethod: "" });
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const sheetDragY = useRef(null);
   const isDraggingHandle = useRef(false);
 
@@ -69,7 +71,7 @@ function History({ transactions, selectedMonth, cycleDay = 1, removeTransaction,
 
   const setFilter = (key, val) => setFilters((f) => ({ ...f, [key]: val }));
   const hasActiveFilters = Object.values(filters).some((v) => v !== "");
-  const clearFilters = () => setFilters({ search: "", dateFrom: "", dateTo: "", category: "", minAmount: "", maxAmount: "", paymentMethod: "" });
+  const clearFilters = () => setFilters(EMPTY_FILTERS);
 
   const getCatInfo = (type, categoryId) => {
     const list = type === "income" ? incomeCategories : expenseCategories;
@@ -416,13 +418,13 @@ const FilterRow = styled.div`
 
 const FilterChip = styled.button`
   padding: 7px 14px;
-  border-radius: 20px;
-  border: 2px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.06)"};
+  border-radius: var(--radius-pill);
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
   cursor: pointer;
   font-size: 13px;
   font-family: inherit;
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.2)" : "#161b27"};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#4a5568"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card)"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-muted)"};
   font-weight: ${({ $active }) => $active ? 700 : 400};
   transition: all 0.18s;
 `;
@@ -430,10 +432,10 @@ const FilterChip = styled.button`
 const TypeTabsRow = styled.div`
   display: flex;
   margin: 0 16px 12px;
-  background: #161b27;
+  background: var(--card);
   border-radius: 14px;
   padding: 4px;
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
 `;
 
 const TypeTab = styled.button`
@@ -449,12 +451,12 @@ const TypeTab = styled.button`
   background: ${({ $active, $type }) =>
     $active
       ? $type === "expense"
-        ? "linear-gradient(135deg, #f472b6, #e11d48)"
+        ? "linear-gradient(135deg, #ff4f8b, #c41b5b)"
         : $type === "income"
-          ? "linear-gradient(135deg, #22d3a5, #059669)"
-          : "linear-gradient(135deg, #6366f1, #8b5cf6)"
+          ? "linear-gradient(135deg, #00e5b4, #00a37f)"
+          : "linear-gradient(135deg, #7c6cfc, #5b4de8)"
       : "transparent"};
-  color: ${({ $active }) => $active ? "white" : "#4a5568"};
+  color: ${({ $active }) => $active ? "white" : "var(--text-muted)"};
 `;
 
 const Wrapper = styled.div`
@@ -462,11 +464,11 @@ const Wrapper = styled.div`
 `;
 
 const Card = styled.div`
-  background: #161b27;
-  border-radius: 20px;
+  background: var(--card);
+  border-radius: var(--radius-card);
   padding: 18px 16px;
-  border: 1px solid rgba(255,255,255,0.04);
-  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
 `;
 
 const CardHeader = styled.div`
@@ -479,7 +481,7 @@ const CardHeader = styled.div`
 const CardTitle = styled.div`
   font-weight: 700;
   font-size: 17px;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const CardActions = styled.div`
@@ -491,42 +493,42 @@ const CardActions = styled.div`
 const MonthBadge = styled.span`
   font-size: 11px;
   font-weight: 500;
-  color: #a5b4fc;
-  background: rgba(99,102,241,0.15);
+  color: var(--violet);
+  background: var(--violet-dim);
   padding: 3px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
 `;
 
 const IconBtn = styled.button`
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.25)" : "rgba(255,255,255,0.06)"};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#8b9dc3"};
-  border: none;
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "rgba(255,255,255,0.05)"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-secondary)"};
+  border: 1px solid ${({ $active }) => $active ? "var(--border-accent)" : "var(--border)"};
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
   padding: 5px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
   transition: all 0.15s;
 `;
 
 const FilterOverlay = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0,0,0,0.65);
   z-index: 500;
   display: flex;
   align-items: flex-end;
 `;
 
 const FilterSheet = styled.div`
-  background: #161b27;
+  background: var(--card);
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid rgba(99,102,241,0.2);
+  border-top: 1px solid var(--border-accent);
   transform: translateY(${({ $dragOffset }) => $dragOffset ?? 0}px);
   transition: ${({ $dragOffset }) => $dragOffset > 0 ? "none" : "transform 0.3s ease"};
 `;
@@ -543,10 +545,10 @@ const FilterSheetHandle = styled.div`
   &::after {
     content: "";
     display: block;
-    width: 40px;
-    height: 5px;
-    background: rgba(255,255,255,0.25);
-    border-radius: 3px;
+    width: 36px;
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
   }
 `;
 
@@ -561,13 +563,13 @@ const FilterSheetHeader = styled.div`
 const FilterSheetTitle = styled.div`
   font-weight: 700;
   font-size: 17px;
-  color: #f0f4ff;
+  color: var(--text-primary);
 `;
 
 const FilterClearBtn = styled.button`
   background: none;
   border: none;
-  color: #f472b6;
+  color: var(--rose);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -591,28 +593,27 @@ const FilterSection = styled.div`
 `;
 
 const FilterSectionLabel = styled.div`
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  color: #4a5568;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
 `;
 
 const FilterSheetInput = styled.input`
   flex: 1;
   padding: 10px 14px;
-  border: 1.5px solid rgba(255,255,255,0.07);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   font-size: 14px;
   font-family: inherit;
   outline: none;
-  color: #f0f4ff;
-  background: #1e2535;
+  color: var(--text-primary);
+  background: var(--card-elevated);
   text-align: right;
 
-  &::placeholder { color: #2d3748; }
-  &:focus { border-color: #6366f1; }
-  &[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+  &::placeholder { color: var(--text-muted); }
+  &:focus { border-color: var(--violet); }
+  &[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); }
 `;
 
 const FilterChipScroll = styled.div`
@@ -623,10 +624,10 @@ const FilterChipScroll = styled.div`
 
 const FilterCatChip = styled.button`
   padding: 7px 13px;
-  border-radius: 20px;
-  border: 1.5px solid ${({ $active }) => $active ? "#6366f1" : "rgba(255,255,255,0.07)"};
-  background: ${({ $active }) => $active ? "rgba(99,102,241,0.22)" : "#1e2535"};
-  color: ${({ $active }) => $active ? "#a5b4fc" : "#6b7aaa"};
+  border-radius: var(--radius-pill);
+  border: 1.5px solid ${({ $active }) => $active ? "var(--violet)" : "var(--border)"};
+  background: ${({ $active }) => $active ? "var(--violet-dim)" : "var(--card-elevated)"};
+  color: ${({ $active }) => $active ? "var(--violet)" : "var(--text-secondary)"};
   font-size: 13px;
   font-weight: ${({ $active }) => $active ? 700 : 400};
   font-family: inherit;
@@ -642,14 +643,14 @@ const FilterDateRow = styled.div`
 `;
 
 const FilterDateSep = styled.span`
-  color: #4a5568;
+  color: var(--text-muted);
   font-size: 14px;
   flex-shrink: 0;
 `;
 
 const FilterSheetFooter = styled.div`
   padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(255,255,255,0.05);
+  border-top: 1px solid var(--border);
   flex-shrink: 0;
 `;
 
@@ -658,13 +659,13 @@ const ApplyBtn = styled.button`
   padding: 14px;
   border: none;
   border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #7c6cfc, #5b4de8);
   color: white;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+  box-shadow: 0 4px 20px rgba(124,108,252,0.4);
 `;
 
 const EmptyState = styled.div`
@@ -679,14 +680,14 @@ const EmptyState = styled.div`
 const SwipeWrapper = styled.div`
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid var(--border);
   &:last-child { border-bottom: none; }
 `;
 
 const SwipeDeleteBg = styled.div`
   position: absolute;
   inset: 0;
-  background: rgba(244,114,182,0.15);
+  background: rgba(255,79,139,0.12);
   display: flex;
   align-items: center;
   padding-inline-start: 20px;
@@ -697,25 +698,25 @@ const SwipeDeleteBg = styled.div`
 
 const SwipeContent = styled.div`
   position: relative;
-  background: #161b27;
+  background: var(--card);
   transition: ${({ $swiping }) => $swiping ? "none" : "transform 0.25s ease"};
   touch-action: pan-y;
   cursor: grab;
 `;
 
 const RecurringCard = styled.div`
-  background: #161b27;
-  border-radius: 20px;
+  background: var(--card);
+  border-radius: var(--radius-card);
   padding: 18px 16px;
-  border: 1px solid rgba(99,102,241,0.18);
-  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
   margin-top: 12px;
 `;
 
 const RecurringCardTitle = styled.div`
   font-weight: 700;
   font-size: 17px;
-  color: #a5b4fc;
+  color: var(--violet);
   display: flex;
   align-items: center;
 `;
@@ -725,7 +726,7 @@ const TxRow = styled.div`
   align-items: center;
   padding: 10px 0;
   gap: 12px;
-  background: #161b27;
+  background: var(--card);
 `;
 
 const TxIcon = styled.div`
@@ -733,7 +734,7 @@ const TxIcon = styled.div`
   height: 40px;
   border-radius: 12px;
   background: ${({ $type }) =>
-    $type === "income" ? "rgba(34,211,165,0.12)" : "rgba(99,102,241,0.12)"};
+    $type === "income" ? "rgba(0,229,180,0.1)" : "rgba(124,108,252,0.1)"};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -750,7 +751,7 @@ const TxInfo = styled.div`
 const TxTitle = styled.div`
   font-weight: 600;
   font-size: 14px;
-  color: #f0f4ff;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -758,7 +759,7 @@ const TxTitle = styled.div`
 
 const TxDesc = styled.div`
   font-size: 12px;
-  color: #8b9dc3;
+  color: var(--text-secondary);
   margin-top: 1px;
   white-space: nowrap;
   overflow: hidden;
@@ -767,15 +768,17 @@ const TxDesc = styled.div`
 
 const TxMeta = styled.div`
   font-size: 11px;
-  color: #4a5568;
+  color: var(--text-muted);
   margin-top: 2px;
+  font-family: var(--font-numeric);
 `;
 
 const TxAmount = styled.div`
   font-weight: 700;
   font-size: 15px;
-  color: ${({ $type }) => $type === "income" ? "#22d3a5" : "#f472b6"};
+  color: ${({ $type }) => $type === "income" ? "var(--teal)" : "var(--rose)"};
   flex-shrink: 0;
+  font-family: var(--font-numeric);
 `;
 
 const UndoToast = styled.div`
@@ -783,28 +786,28 @@ const UndoToast = styled.div`
   bottom: 90px;
   left: 50%;
   transform: translateX(-50%);
-  background: #1e2535;
-  border: 1px solid rgba(99,102,241,0.2);
-  color: white;
+  background: var(--card-elevated);
+  border: 1px solid var(--border-accent);
+  color: var(--text-primary);
   padding: 11px 18px;
-  border-radius: 24px;
+  border-radius: var(--radius-pill);
   font-size: 14px;
   display: flex;
   align-items: center;
   gap: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
   z-index: 1000;
   white-space: nowrap;
 `;
 
 const UndoBtn = styled.button`
-  background: rgba(99,102,241,0.2);
+  background: var(--violet-dim);
   border: none;
-  color: #a5b4fc;
+  color: var(--violet);
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
   font-family: inherit;
   padding: 4px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-pill);
 `;

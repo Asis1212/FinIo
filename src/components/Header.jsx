@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import iconImg from "../assets/icon.png";
 
 function Header({ cards, onProfileClick }) {
@@ -7,41 +7,49 @@ function Header({ cards, onProfileClick }) {
 
   return (
     <HeaderContainer>
-      <GlowOrb $positive={isPositive} />
+      <MeshBg />
+      <GlowLeft $positive={isPositive} />
+      <GlowRight />
 
       <HeaderTop>
         <LogoGroup>
           <LogoIcon>
-            <img src={iconImg} alt="Finio" width="34" height="34" style={{ borderRadius: 10 }} />
+            <img src={iconImg} alt="Finio" width="32" height="32" style={{ borderRadius: 9, display: "block" }} />
           </LogoIcon>
           <TitleGroup>
             <AppName>Finio</AppName>
-            <SubTitle>ניהול תקציב משפחתי</SubTitle>
+            <SubTitle>תקציב משפחתי</SubTitle>
           </TitleGroup>
         </LogoGroup>
-        <ProfileBtn onClick={onProfileClick}>👤</ProfileBtn>
+        <ProfileBtn onClick={onProfileClick}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+        </ProfileBtn>
       </HeaderTop>
 
       <BalanceSection>
         <BalanceLabel>מאזן חודשי</BalanceLabel>
         <BalanceValue $positive={isPositive}>
-          {isPositive ? "+" : ""}{balance.val.toLocaleString("he-IL")} ₪
+          {isPositive ? "+" : ""}{balance.val.toLocaleString("he-IL")}
+          <BalanceCurrency> ₪</BalanceCurrency>
         </BalanceValue>
       </BalanceSection>
 
       <StatsRow>
         <StatChip>
-          <StatIcon>📈</StatIcon>
+          <StatDot $color="var(--teal)" />
           <StatContent>
-            <StatAmount style={{ color: "#22d3a5" }}>{cards[0].val.toLocaleString("he-IL")} ₪</StatAmount>
+            <StatAmount $color="var(--teal)">{cards[0].val.toLocaleString("he-IL")} ₪</StatAmount>
             <StatLabel>הכנסות</StatLabel>
           </StatContent>
         </StatChip>
         <StatDivider />
         <StatChip>
-          <StatIcon>📉</StatIcon>
+          <StatDot $color="var(--rose)" />
           <StatContent>
-            <StatAmount style={{ color: "#f472b6" }}>{cards[1].val.toLocaleString("he-IL")} ₪</StatAmount>
+            <StatAmount $color="var(--rose)">{cards[1].val.toLocaleString("he-IL")} ₪</StatAmount>
             <StatLabel>הוצאות</StatLabel>
           </StatContent>
         </StatChip>
@@ -52,46 +60,76 @@ function Header({ cards, onProfileClick }) {
 
 export default Header;
 
-const HeaderContainer = styled.div`
-  background: linear-gradient(160deg, #161b27 0%, #0d1117 100%);
-  padding: 52px 20px 24px;
-  border-radius: 0 0 32px 32px;
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(99, 102, 241, 0.15);
+const meshShift = keyframes`
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(-10px, 8px) rotate(3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
 `;
 
-const GlowOrb = styled.div`
+const HeaderContainer = styled.div`
+  background: var(--surface);
+  padding: 52px 20px 22px;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.6);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(124,108,252,0.12);
+`;
+
+const MeshBg = styled.div`
   position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 220px;
-  height: 220px;
+  inset: -40px;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 30%, rgba(124,108,252,0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 10%, rgba(0,229,180,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 60% 80%, rgba(255,79,139,0.06) 0%, transparent 70%);
+  animation: ${meshShift} 12s ease-in-out infinite;
+  pointer-events: none;
+`;
+
+const GlowLeft = styled.div`
+  position: absolute;
+  top: -40px;
+  right: -20px;
+  width: 180px;
+  height: 180px;
   border-radius: 50%;
   background: ${({ $positive }) =>
     $positive
-      ? "radial-gradient(circle, rgba(34,211,165,0.13) 0%, transparent 70%)"
-      : "radial-gradient(circle, rgba(244,114,182,0.13) 0%, transparent 70%)"};
+      ? "radial-gradient(circle, rgba(0,229,180,0.11) 0%, transparent 70%)"
+      : "radial-gradient(circle, rgba(255,79,139,0.11) 0%, transparent 70%)"};
+  pointer-events: none;
+`;
+
+const GlowRight = styled.div`
+  position: absolute;
+  bottom: -30px;
+  left: -20px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,108,252,0.1) 0%, transparent 70%);
   pointer-events: none;
 `;
 
 const ProfileBtn = styled.button`
-  background: rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.08);
-  color: #f0f4ff;
+  color: var(--text-secondary);
   width: 36px;
   height: 36px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
 
   &:active {
-    background: rgba(99,102,241,0.2);
+    background: var(--violet-dim);
+    border-color: var(--border-accent);
+    color: var(--text-primary);
   }
 `;
 
@@ -99,7 +137,7 @@ const HeaderTop = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   position: relative;
   z-index: 1;
 `;
@@ -111,7 +149,7 @@ const LogoGroup = styled.div`
 `;
 
 const LogoIcon = styled.div`
-  filter: drop-shadow(0 4px 12px rgba(99,102,241,0.5));
+  filter: drop-shadow(0 4px 14px rgba(124,108,252,0.45));
 `;
 
 const TitleGroup = styled.div`
@@ -121,18 +159,18 @@ const TitleGroup = styled.div`
 `;
 
 const AppName = styled.div`
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 900;
-  color: #f0f4ff;
-  letter-spacing: 0.5px;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
   line-height: 1.1;
+  font-family: var(--font-numeric);
 `;
 
 const SubTitle = styled.div`
   font-size: 11px;
-  color: #8b9dc3;
+  color: var(--text-muted);
   font-weight: 400;
-  letter-spacing: 0.2px;
 `;
 
 const BalanceSection = styled.div`
@@ -143,30 +181,39 @@ const BalanceSection = styled.div`
 `;
 
 const BalanceLabel = styled.div`
-  font-size: 12px;
-  color: #8b9dc3;
+  font-size: 11px;
+  color: var(--text-muted);
   font-weight: 500;
-  margin-bottom: 6px;
-  letter-spacing: 0.3px;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
 `;
 
 const BalanceValue = styled.div`
-  font-size: 44px;
+  font-size: 48px;
   font-weight: 900;
-  letter-spacing: -2px;
+  letter-spacing: -2.5px;
   line-height: 1;
-  color: ${({ $positive }) => $positive ? "#22d3a5" : "#f472b6"};
-  text-shadow: 0 0 40px ${({ $positive }) =>
-    $positive ? "rgba(34,211,165,0.35)" : "rgba(244,114,182,0.35)"};
+  font-family: var(--font-numeric);
+  color: ${({ $positive }) => $positive ? "var(--teal)" : "var(--rose)"};
+  filter: drop-shadow(0 0 24px ${({ $positive }) =>
+    $positive ? "rgba(0,229,180,0.4)" : "rgba(255,79,139,0.4)"});
+`;
+
+const BalanceCurrency = styled.span`
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.6;
 `;
 
 const StatsRow = styled.div`
   display: flex;
   align-items: stretch;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
   overflow: hidden;
   position: relative;
   z-index: 1;
@@ -177,18 +224,22 @@ const StatChip = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 13px 16px;
 `;
 
 const StatDivider = styled.div`
   width: 1px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--border);
   align-self: stretch;
 `;
 
-const StatIcon = styled.div`
-  font-size: 20px;
+const StatDot = styled.div`
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
   flex-shrink: 0;
+  box-shadow: 0 0 8px ${({ $color }) => $color};
 `;
 
 const StatContent = styled.div`
@@ -201,10 +252,12 @@ const StatAmount = styled.div`
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.5px;
+  color: ${({ $color }) => $color};
+  font-family: var(--font-numeric);
 `;
 
 const StatLabel = styled.div`
   font-size: 11px;
-  color: #8b9dc3;
+  color: var(--text-muted);
   font-weight: 400;
 `;
